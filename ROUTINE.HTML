@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REVEL MONK.COM</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        /* Palette: Clean White, Rich Blue, Sky Blue */
+        --bg-body: #f4f7fa;
+        --bg-surface: #ffffff;
+
+        --primary-rich: #0f4c81; /* Classic Blue */
+        --primary-dark: #093256;
+        --accent-sky: #38b6ff;
+        --accent-light: #e0f2fe;
+
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 10px 15px -3px rgba(15, 76, 129, 0.08);
+
+        --radius: 12px;
+        --anim-speed: 0.3s;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* --- LOADER STYLES --- */
+      #loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 1s ease, visibility 1s;
+      }
+
+      #loader-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.6;
+      }
+
+      .loader-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+      }
+
+      .loader-brand {
+        font-family: "Poppins", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        letter-spacing: -1px;
+        text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        animation: pulse 2s infinite;
+      }
+
+      .loader-sub {
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin-top: 10px;
+        opacity: 0.8;
+      }
+
+      .loader-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.02); opacity: 0.8; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
+      /* --- ANIMATIONS --- */
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes slideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      .anim-fade { animation: fadeIn 0.5s ease-out; }
+      .anim-slide { animation: slideUp 0.5s ease-out forwards; opacity: 0; }
+      .delay-1 { animation-delay: 0.1s; }
+      .delay-2 { animation-delay: 0.2s; }
+      .delay-3 { animation-delay: 0.3s; }
+
+      /* --- HEADER --- */
+      header {
+        background: var(--bg-surface);
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--shadow-sm);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-left-group {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .back-btn {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        transition: 0.2s;
+        background: var(--bg-body);
+      }
+      .back-btn:hover {
+        background: #eef2f6;
+        color: var(--primary-rich);
+        transform: translateX(-2px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        font-size: 1.4rem;
+        color: var(--primary-rich);
+      }
+      .brand-icon {
+        background: var(--primary-rich);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+
+      .header-controls {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .date-picker-container {
+        position: relative;
+        background: var(--bg-body);
+        border-radius: var(--radius);
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      input[type="date"] {
+        border: none;
+        background: transparent;
+        font-family: "Inter", sans-serif;
+        font-weight: 500;
+        color: var(--text-main);
+        outline: none;
+        cursor: pointer;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        border: none;
+        padding: 10px 20px;
+        border-radius: var(--radius);
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--anim-speed);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Inter", sans-serif;
+      }
+
+      .btn-primary {
+        background: var(--primary-rich);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .btn-secondary {
+        background: var(--bg-body);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: #eef2f6;
+        color: var(--primary-rich);
+      }
+
+      /* --- MODAL (ROUTINE SETTINGS) --- */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 76, 129, 0.4);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-overlay.active {
+        display: flex;
+        animation: fadeIn 0.3s;
+      }
+
+      .modal-card {
+        background: white;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: var(--shadow-lg);
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .modal-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary-rich);
+      }
+      .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--text-muted);
+      }
+
+      .modal-body {
+        overflow-y: auto;
+        flex: 1;
+        padding-right: 5px;
+      }
+
+      .task-list-edit {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .task-item-edit {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-body);
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .task-item-info {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .task-icon-preview {
+        color: var(--accent-sky);
+      }
+      .delete-btn {
+        color: #ef4444;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 5px;
+      }
+
+      .add-task-form {
+        background: #f8fafc;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: grid;
+        gap: 10px;
+      }
+      .form-input {
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: "Inter";
+        width: 100%;
+      }
+      .icon-select {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid var(--border);
+        border-radius: 6px;
+      }
+
+      /* --- MAIN DASHBOARD --- */
+      main {
+        max-width: 1200px;
+        width: 100%;
+        margin: 30px auto;
+        padding: 0 20px;
+        flex: 1;
+      }
+
+      .dashboard-intro {
+        margin-bottom: 30px;
+      }
+      .greeting {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 5px;
+      }
+      .sub-greeting {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      /* --- PROGRESS SECTION --- */
+      .stats-bar {
+        background: var(--bg-surface);
+        padding: 25px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-left: 5px solid var(--accent-sky);
+      }
+
+      .progress-text {
+        flex: 1;
+      }
+      .progress-title {
+        font-weight: 600;
+        color: var(--primary-rich);
+        margin-bottom: 5px;
+      }
+      .progress-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .progress-container {
+        width: 300px;
+        background: var(--bg-body);
+        height: 10px;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 0 20px;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent-sky),
+          var(--primary-rich)
+        );
+        width: 0%;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 20px;
+      }
+      .progress-percent {
+        font-family: "Poppins";
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--primary-rich);
+        width: 60px;
+        text-align: right;
+      }
+
+      /* --- HABIT GRID --- */
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+      }
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+      .section-date {
+        color: var(--accent-sky);
+        font-weight: 600;
+        font-family: "Poppins";
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 50px;
+      }
+
+      .task-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        padding: 20px;
+        border: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .task-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent-light);
+      }
+      .task-card.completed {
+        background: white;
+        border-color: var(--accent-sky);
+      }
+      .task-card.completed::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--accent-sky);
+      }
+
+      .task-info h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+      .task-info p {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .task-icon {
+        color: var(--accent-sky);
+        font-size: 0.8rem;
+      }
+
+      .check-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+        color: white;
+        font-size: 0.8rem;
+      }
+      .task-card.completed .check-circle {
+        background: var(--accent-sky);
+        border-color: var(--accent-sky);
+      }
+
+      /* --- ANALYTICS TABLE --- */
+      .analytics-container {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .controls-row {
+        padding: 15px 20px;
+        background: var(--bg-body);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      select {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: white;
+        outline: none;
+      }
+      .table-wrapper {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      th {
+        text-align: left;
+        padding: 15px;
+        background: white;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        border-bottom: 2px solid var(--bg-body);
+        white-space: nowrap;
+      }
+      td {
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-main);
+        text-align: center;
+      }
+      td:first-child {
+        text-align: left;
+        font-weight: 500;
+        color: var(--primary-rich);
+      }
+      tr:nth-child(even) {
+        background-color: #f8fafc;
+      }
+      tr:hover {
+        background-color: var(--accent-light);
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .done {
+        background-color: var(--accent-sky);
+        box-shadow: 0 0 5px var(--accent-sky);
+      }
+      .missed {
+        background-color: #e2e8f0;
+      }
+      .row-highlight {
+        background-color: #f0f9ff !important;
+        border-left: 3px solid var(--primary-rich);
+      }
+
+      /* --- FOOTER --- */
+      .footer-actions {
+        margin-top: 40px;
+        padding-bottom: 40px;
+        display: flex;
+        justify-content: center;
+      }
+      .btn-text {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .btn-text:hover {
+        color: #ef4444;
+      }
+    </style>
+  </head>
+  <body class="anim-fade" onload="initSystem()">
+
+    <div id="loader">
+        <video autoplay muted loop playsinline id="loader-video">
+            <source src="video.mp4" type="video/mp4">
+        </video>
+        <div class="loader-content">
+            <div class="loader-brand">
+                <i class="fas fa-cube"></i> MONK ROUTINE 
+            </div>
+            <div class="loader-sub">System Initializing...</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="routineModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Configure Routine</h2>
+          <button class="close-btn" onclick="toggleModal(false)">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div id="editList" class="task-list-edit"></div>
+
+          <div class="add-task-form">
+            <p
+              style="
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--text-muted);
+              "
+            >
+              ADD NEW TASK
+            </p>
+            <input
+              type="text"
+              id="newLabel"
+              placeholder="Task Name (e.g., Reading)"
+              class="form-input"
+            />
+            <input
+              type="text"
+              id="newTime"
+              placeholder="Time (e.g., 08:00 AM)"
+              class="form-input"
+            />
+            <select id="newIcon" class="icon-select">
+              <option value="fa-check-square">Select Icon...</option>
+              <option value="fa-brain">Brain / Study</option>
+              <option value="fa-dumbbell">Gym / Fitness</option>
+              <option value="fa-laptop-code">Coding / Work</option>
+              <option value="fa-book">Reading</option>
+              <option value="fa-leaf">Meditation</option>
+              <option value="fa-coffee">Break / Food</option>
+              <option value="fa-moon">Sleep</option>
+              <option value="fa-music">Art / Music</option>
+            </select>
+            <button
+              class="btn-primary"
+              onclick="addNewTask()"
+              style="width: 100%; justify-content: center"
+            >
+              <i class="fas fa-plus"></i> Add to Schedule
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: right">
+          <button class="btn-secondary" onclick="toggleModal(false)">
+            Close & Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="header-left-group">
+        <a href="main.html" class="back-btn">
+          <i class="fas fa-arrow-left"></i> Main Menu
+        </a>
+        
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-cube"></i></div>
+            <span>MONK ROUTINE</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="btn-secondary" onclick="toggleModal(true)">
+          <i class="fas fa-sliders-h"></i> Edit Routine
+        </button>
+
+        <div class="date-picker-container">
+          <input type="date" id="dateSelector" onchange="loadDate()" />
+        </div>
+        <button class="btn-primary" onclick="goToToday()">
+          <i class="fas fa-calendar-day"></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="dashboard-intro anim-slide delay-1">
+        <h1 class="greeting" id="greetingText">Welcome Back.</h1>
+        <p class="sub-greeting">
+          Customize your habits and track your evolution.
+        </p>
+      </div>
+
+      <div class="stats-bar anim-slide delay-2">
+        <div class="progress-text">
+          <div class="progress-title" id="statusTitle">Daily Progress</div>
+          <div class="progress-desc" id="statusMessage">Loading metrics...</div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-percent" id="progressPercent">0%</div>
+      </div>
+
+      <div class="anim-slide delay-3">
+        <div class="section-header">
+          <span class="section-title">Execution Checklist</span>
+          <span class="section-date" id="displayDate">--/--/----</span>
+        </div>
+        <div class="grid" id="habitGrid"></div>
+      </div>
+
+      <div class="anim-slide delay-3" style="margin-top: 50px">
+        <div class="section-header">
+          <span class="section-title">Performance Analytics</span>
+          <i class="fas fa-chart-line" style="color: var(--text-muted)"></i>
+        </div>
+
+        <div class="analytics-container">
+          <div class="controls-row">
+            <select id="sheetMonth" onchange="renderTable()"></select>
+            <select id="sheetYear" onchange="renderTable()">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table id="masterTable">
+              <thead>
+                <tr id="tableHeadRow"></tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button class="btn-text" onclick="clearData()">
+          [ Factory Reset System ]
+        </button>
+      </div>
+    </main>
+
+    <script>
+      // --- LOADING LOGIC ---
+      window.addEventListener('load', () => {
+        const loader = document.getElementById('loader');
+        // Wait 3 seconds then fade out
+        setTimeout(() => {
+            loader.classList.add('loader-hidden');
+        }, 3000);
+      });
+
+      // --- CONSTANTS ---
+      const DB_KEY = "routine_pro_db_v2";
+      const CONFIG_KEY = "routine_config_v2";
+      const MONTHS = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+
+      // Default Routine
+      const DEFAULT_ROUTINE = [
+        { id: 1, label: "Wake Up Early", icon: "fa-sun", time: "06:00 AM" },
+        { id: 2, label: "Deep Work", icon: "fa-brain", time: "09:00 AM" },
+        { id: 3, label: "Workout", icon: "fa-dumbbell", time: "05:00 PM" },
+      ];
+
+      // --- STATE ---
+      let db = JSON.parse(localStorage.getItem(DB_KEY)) || {};
+      let userRoutine =
+        JSON.parse(localStorage.getItem(CONFIG_KEY)) || DEFAULT_ROUTINE;
+      let selectedDate = new Date().toISOString().split("T")[0];
+
+      // --- INITIALIZATION ---
+      function initSystem() {
+        setGreeting();
+        populateMonthDropdown();
+
+        // Set date inputs
+        document.getElementById("dateSelector").value = selectedDate;
+        const today = new Date();
+        document.getElementById("sheetMonth").value = today.getMonth();
+        document.getElementById("sheetYear").value = today.getFullYear();
+
+        renderAll();
+      }
+
+      // --- CORE LOGIC ---
+      function renderAll() {
+        document.getElementById("displayDate").innerText =
+          formatDatePretty(selectedDate);
+        renderGrid();
+        renderTable();
+        updateStats();
+      }
+
+      function saveDB() {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      }
+      function saveConfig() {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(userRoutine));
+      }
+
+      // --- ROUTINE MANAGER (MODAL) ---
+      function toggleModal(show) {
+        const modal = document.getElementById("routineModal");
+        if (show) {
+          renderEditList();
+          modal.classList.add("active");
+        } else {
+          modal.classList.remove("active");
+          renderAll(); // Refresh dashboard on close
+        }
+      }
+
+      function renderEditList() {
+        const list = document.getElementById("editList");
+        list.innerHTML = "";
+        userRoutine.forEach((task, index) => {
+          const item = document.createElement("div");
+          item.className = "task-item-edit";
+          item.innerHTML = `
+                    <div class="task-item-info">
+                        <i class="fas ${task.icon} task-icon-preview"></i>
+                        <div>
+                            <div style="font-weight:600; font-size:0.9rem;">${task.label}</div>
+                            <div style="font-size:0.75rem; color:#666;">${task.time}</div>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${index})"><i class="fas fa-trash"></i></button>
+                `;
+          list.appendChild(item);
+        });
+      }
+
+      function addNewTask() {
+        const label = document.getElementById("newLabel").value;
+        const time = document.getElementById("newTime").value;
+        const icon = document.getElementById("newIcon").value;
+
+        if (label && time) {
+          userRoutine.push({ id: Date.now(), label, time, icon });
+          saveConfig();
+
+          document.getElementById("newLabel").value = "";
+          document.getElementById("newTime").value = "";
+
+          renderEditList();
+        } else {
+          alert("Please enter a name and time.");
+        }
+      }
+
+      function deleteTask(index) {
+        if (confirm("Remove this task from your routine?")) {
+          userRoutine.splice(index, 1);
+          saveConfig();
+          renderEditList();
+        }
+      }
+
+      // --- DASHBOARD RENDERERS ---
+      function renderGrid() {
+        const container = document.getElementById("habitGrid");
+        container.innerHTML = "";
+
+        if (userRoutine.length === 0) {
+          container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#888;">No tasks configured. Click "Edit Routine" to start.</div>`;
+          return;
+        }
+
+        const dayData = db[selectedDate] || {};
+
+        userRoutine.forEach((h, index) => {
+          const isDone = dayData[h.id] === true;
+
+          const card = document.createElement("div");
+          card.className = `task-card ${isDone ? "completed" : ""}`;
+          card.style.animationDelay = `${index * 0.05}s`;
+          card.onclick = () => toggleHabit(h.id);
+
+          card.innerHTML = `
+                    <div class="task-info">
+                        <h3>${h.label}</h3>
+                        <p><i class="fas ${h.icon} task-icon"></i> ${h.time}</p>
+                    </div>
+                    <div class="check-circle">
+                        ${isDone ? '<i class="fas fa-check"></i>' : ""}
+                    </div>
+                `;
+          container.appendChild(card);
+        });
+      }
+
+      function toggleHabit(id) {
+        if (!db[selectedDate]) db[selectedDate] = {};
+        db[selectedDate][id] = !db[selectedDate][id];
+        saveDB();
+        renderAll();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("tableBody");
+        const thead = document.getElementById("tableHeadRow");
+
+        let headHTML = "<th>Date</th>";
+        userRoutine.forEach((h) => {
+          let shortName =
+            h.label.length > 8 ? h.label.substring(0, 8) + ".." : h.label;
+          headHTML += `<th>${shortName}</th>`;
+        });
+        thead.innerHTML = headHTML;
+
+        tbody.innerHTML = "";
+        const m = parseInt(document.getElementById("sheetMonth").value);
+        const y = parseInt(document.getElementById("sheetYear").value);
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        for (let i = 1; i <= daysInMonth; i++) {
+          const d = new Date(y, m, i);
+          const dStr = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+            .toISOString()
+            .split("T")[0];
+          const dayData = db[dStr] || {};
+          const isToday = dStr === selectedDate;
+
+          let rowHTML = `<tr class="${isToday ? "row-highlight" : ""}">`;
+          rowHTML += `<td>${i} ${MONTHS[m].substring(0, 3)}</td>`;
+
+          userRoutine.forEach((h) => {
+            const done = dayData[h.id] === true;
+            rowHTML += `<td><span class="status-dot ${
+              done ? "done" : "missed"
+            }"></span></td>`;
+          });
+
+          rowHTML += "</tr>";
+          tbody.innerHTML += rowHTML;
+        }
+      }
+
+      function updateStats() {
+        if (userRoutine.length === 0) {
+          document.getElementById("progressPercent").innerText = "0%";
+          document.getElementById("progressBar").style.width = "0%";
+          document.getElementById("statusMessage").innerText =
+            "Setup your routine.";
+          return;
+        }
+
+        const dayData = db[selectedDate] || {};
+        let completed = 0;
+
+        userRoutine.forEach((h) => {
+          if (dayData[h.id]) completed++;
+        });
+
+        const percent = Math.round((completed / userRoutine.length) * 100);
+
+        document.getElementById("progressBar").style.width = `${percent}%`;
+        document.getElementById("progressPercent").innerText = `${percent}%`;
+
+        const msgEl = document.getElementById("statusMessage");
+        if (percent === 0) msgEl.innerText = "Begin your protocol.";
+        else if (percent < 50) msgEl.innerText = "Momentum is building.";
+        else if (percent < 100) msgEl.innerText = "Staying consistent.";
+        else msgEl.innerText = "Objectives clear. Well done.";
+      }
+
+      // --- UTILS ---
+      function loadDate() {
+        selectedDate = document.getElementById("dateSelector").value;
+        renderAll();
+      }
+      function goToToday() {
+        const today = new Date();
+        selectedDate = new Date(
+          today.getTime() - today.getTimezoneOffset() * 60000
+        )
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("dateSelector").value = selectedDate;
+        document.getElementById("sheetMonth").value = today.getMonth();
+        document.getElementById("sheetYear").value = today.getFullYear();
+        renderAll();
+      }
+      function setGreeting() {
+        const hr = new Date().getHours();
+        const el = document.getElementById("greetingText");
+        if (hr < 12) el.innerText = "Good Morning.";
+        else if (hr < 18) el.innerText = "Good Afternoon.";
+        else el.innerText = "Good Evening.";
+      }
+      function formatDatePretty(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+      function populateMonthDropdown() {
+        const sel = document.getElementById("sheetMonth");
+        MONTHS.forEach((m, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.innerText = m;
+          sel.appendChild(opt);
+        });
+      }
+      function clearData() {
+        if (
+          confirm(
+            "WARNING: This will delete all history and settings. Continue?"
+          )
+        ) {
+          localStorage.removeItem(DB_KEY);
+          localStorage.removeItem(CONFIG_KEY);
+          location.reload();
+        }
+      }
+    </script>
+  </body>
+</html>

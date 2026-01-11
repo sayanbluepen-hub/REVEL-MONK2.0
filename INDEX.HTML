@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REVEL MONK.COM</title>
+    <style>
+      /* --- 1. GLOBAL SETTINGS --- */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap");
+
+      :root {
+        --primary-blue: #2563eb;
+        --primary-dark: #1e40af;
+        --accent-light: #eff6ff;
+        --bg-body: #ffffff;
+        --text-heading: #0f172a;
+        --text-body: #334155;
+        --text-muted: #94a3b8;
+        --border-color: #e2e8f0;
+        --radius: 12px;
+        --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05),
+          0 10px 10px -5px rgba(0, 0, 0, 0.01);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        outline: none;
+      }
+
+      body {
+        background-color: var(--bg-body);
+        color: var(--text-body);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 40px;
+        /* Default state is scrollable, but we override this with JS */
+      }
+
+      /* LOCKED STATE: Active while video plays */
+      body.loading-locked {
+        overflow: hidden !important;
+        height: 100vh;
+      }
+
+      /* --- 2. FULL SCREEN VIDEO LOADING OVERLAY --- */
+      #loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #000; /* Black background for cinema feel */
+        z-index: 99999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 1s ease-out, visibility 1s;
+      }
+
+      #loader-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Forces video to fill the screen */
+        z-index: 100000;
+      }
+
+      /* Optional: Skip button if video is too long */
+      .skip-btn {
+        position: absolute;
+        bottom: 30px;
+        right: 30px;
+        z-index: 100001;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.8rem;
+        cursor: pointer;
+        opacity: 0;
+        animation: fadeIn 2s forwards 3s; /* Appears after 3 seconds */
+        transition: 0.3s;
+      }
+      .skip-btn:hover {
+        background: rgba(255, 255, 255, 0.4);
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* --- 3. BACKGROUND CANVAS (DOT EFFECT) --- */
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+
+      /* --- 4. MAIN LAYOUT (Initially Hidden) --- */
+      .main-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto 60px auto;
+        padding: 0 20px;
+        position: relative;
+        z-index: 10;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 1.2s ease, transform 1.2s ease;
+      }
+
+      .main-container.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Header */
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      h1 {
+        font-family: "Poppins", sans-serif;
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        letter-spacing: -1px;
+        margin-bottom: 5px;
+      }
+      .subtitle {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+      /* --- 5. CARD STYLING --- */
+      .card-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: var(--radius);
+        padding: 50px;
+        box-shadow: var(--shadow);
+      }
+
+      h3 {
+        font-family: "Poppins", sans-serif;
+        color: var(--text-heading);
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-bottom: 2px solid var(--accent-light);
+        padding-bottom: 10px;
+        margin-top: 30px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+      }
+      h3::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 20px;
+        background-color: var(--primary-blue);
+        margin-right: 12px;
+        border-radius: 4px;
+      }
+      h3:first-of-type {
+        margin-top: 0;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+      }
+      .input-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-heading);
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        background: rgba(248, 250, 252, 0.8);
+        border: 1px solid var(--border-color);
+        color: var(--text-heading);
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        background: #fff;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      }
+
+      .btn {
+        width: 100%;
+        padding: 18px;
+        margin-top: 30px;
+        border-radius: 12px;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .btn-primary {
+        background: var(--primary-blue);
+        color: #fff;
+        box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -5px rgba(37, 99, 235, 0.5);
+      }
+
+      .btn-small {
+        width: auto;
+        padding: 8px 14px;
+        font-size: 0.75rem;
+        margin-top: 8px;
+        background: var(--accent-light);
+        color: var(--primary-blue);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+      .btn-small:hover {
+        background: #dbeafe;
+      }
+
+      #password-strength {
+        height: 4px;
+        margin-top: 8px;
+        transition: 0.3s;
+        width: 0%;
+        border-radius: 10px;
+      }
+      .match-msg {
+        font-size: 0.75rem;
+        font-weight: 700;
+        float: right;
+        margin-top: 2px;
+      }
+
+      #summary-view {
+        display: none;
+      }
+      .success-header {
+        text-align: center;
+        margin-bottom: 30px;
+        background: linear-gradient(to bottom right, #eff6ff, #fff);
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid #dbeafe;
+      }
+      .data-row {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        padding: 16px 0;
+        font-size: 0.95rem;
+      }
+      .data-row:last-child {
+        border-bottom: none;
+      }
+      .data-label {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .data-value {
+        color: var(--text-heading);
+        font-weight: 600;
+        text-align: right;
+      }
+
+      footer {
+        width: 100%;
+        padding: 20px 0;
+        text-align: center;
+        margin-top: auto;
+        border-top: 1px solid rgba(226, 232, 240, 0.6);
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 20;
+      }
+      .footer-text {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      @media (max-width: 600px) {
+        .row {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .card-panel {
+          padding: 25px;
+        }
+        h1 {
+          font-size: 2.2rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="loading-locked">
+    <div id="loader-overlay">
+      <video id="loader-video" muted playsinline autoplay>
+        <source src="LOGO VIDEO.mp4" type="video/mp4" />
+      </video>
+      <button class="skip-btn" onclick="enterSite()">Skip Intro</button>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="main-container" id="main-app">
+      <header>
+        <h1>REVEL MONK</h1>
+        <div class="subtitle">GLOBAL STUDENT HELPER DEEP AND SILENCE</div>
+      </header>
+
+      <div id="registration-view" class="card-panel">
+        <form id="regForm">
+          <h3>Personal Information</h3>
+          <div class="row">
+            <div class="input-group">
+              <label>First Name</label>
+              <input
+                type="text"
+                id="firstName"
+                placeholder="e.g. SAYAN"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label>Last Name</label>
+              <input
+                type="text"
+                id="lastName"
+                placeholder="e.g. SARKAR"
+                required
+              />
+            </div>
+          </div>
+          <div class="row">
+            <div class="input-group">
+              <label>Age</label>
+              <input
+                type="number"
+                id="age"
+                min="1"
+                placeholder="YOUR AGE..."
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label>Gender</label>
+              <select id="gender" required>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>TRANSGENDER</option>
+                <option>Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="input-group">
+              <label>Contact Phone</label>
+              <input
+                type="tel"
+                id="studentPhone"
+                placeholder="+1 (555) 000-0000"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="student@university.edu"
+                required
+              />
+            </div>
+          </div>
+
+          <h3>Guardian Details</h3>
+          <div class="row">
+            <div class="input-group">
+              <label>Father's Name</label>
+              <input type="text" id="fatherName" required />
+            </div>
+            <div class="input-group">
+              <label>Father's Phone</label>
+              <input type="tel" id="fatherPhone" required />
+            </div>
+          </div>
+          <div class="row">
+            <div class="input-group">
+              <label>Mother's Name</label>
+              <input type="text" id="motherName" required />
+            </div>
+            <div class="input-group">
+              <label>Mother's Phone</label>
+              <input type="tel" id="motherPhone" required />
+            </div>
+          </div>
+
+          <h3>Location & Academics</h3>
+          <div class="row">
+            <div class="input-group">
+              <label>City</label>
+              <input type="text" id="city" required />
+            </div>
+            <div class="input-group">
+              <label>Country</label>
+              <select id="country" required>
+                <option value="">Select Country</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>CURRENT STREAM</label>
+            <select id="stream" required>
+              <optgroup label="Engineering & Technology">
+                 <option>Computer Science Engineering</option>
+                 <option>Information Technology</option>
+                 <option>Artificial Intelligence & ML</option>
+                 <option>Data Science</option>
+                 <option>Cybersecurity</option>
+                 <option>Software Engineering</option>
+                 <option>Mechanical Engineering</option>
+                 <option>Civil Engineering</option>
+                 <option>Electrical Engineering</option>
+                 <option>Electronics & Comm. (ECE)</option>
+                 <option>Aerospace Engineering</option>
+                 <option>Chemical Engineering</option>
+                 <option>Biotechnology</option>
+                 <option>Robotics & Automation</option>
+               </optgroup>
+
+               <optgroup label="Medical & Health Sciences">
+                 <option>MBBS (Medicine)</option>
+                 <option>BDS (Dental)</option>
+                 <option>Nursing</option>
+                 <option>Pharmacy</option>
+                 <option>Physiotherapy</option>
+                 <option>Veterinary Science</option>
+                 <option>Psychology</option>
+                 <option>Nutrition & Dietetics</option>
+                 <option>Public Health</option>
+               </optgroup>
+
+               <optgroup label="Business & Commerce">
+                 <option>Business Administration (BBA/MBA)</option>
+                 <option>Commerce (B.Com)</option>
+                 <option>Chartered Accountancy (CA)</option>
+                 <option>Finance & Banking</option>
+                 <option>Marketing</option>
+                 <option>Economics</option>
+                 <option>Human Resources</option>
+                 <option>Supply Chain Management</option>
+                 <option>Entrepreneurship</option>
+               </optgroup>
+
+               <optgroup label="Arts, Humanities & Law">
+                 <option>English Literature</option>
+                 <option>Political Science</option>
+                 <option>History</option>
+                 <option>Sociology</option>
+                 <option>Law (LLB/LLM)</option>
+                 <option>Journalism & Mass Comm</option>
+                 <option>International Relations</option>
+                 <option>Philosophy</option>
+               </optgroup>
+
+               <optgroup label="Creative & Design">
+                 <option>Graphic Design</option>
+                 <option>UI/UX Design</option>
+                 <option>Fashion Design</option>
+                 <option>Interior Design</option>
+                 <option>Animation & VFX</option>
+                 <option>Architecture</option>
+                 <option>Fine Arts</option>
+                 <option>Film Making</option>
+               </optgroup>
+
+               <optgroup label="Science & Research">
+                 <option>Physics</option>
+                 <option>Chemistry</option>
+                 <option>Mathematics</option>
+                 <option>Biology</option>
+                 <option>Environmental Science</option>
+                 <option>Forensic Science</option>
+                 <option>Astronomy</option>
+               </optgroup>
+
+               <optgroup label="Other">
+                 <option>Hospitality & Tourism</option>
+                 <option>Education & Teaching</option>
+                 <option>Sports Science</option>
+                 <option>Aviation</option>
+                 <option>Other</option>
+               </optgroup>
+
+             </select>
+          </div>
+
+          <h3>Account Security</h3>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" required />
+            <div id="password-strength"></div>
+            <button
+              type="button"
+              class="btn-small"
+              onclick="generateStrongPassword()"
+            >
+              CLICK TO Generate Strong Password HERE
+            </button>
+          </div>
+          <div class="input-group">
+            <label
+              >Confirm Password <span id="match-msg" class="match-msg"></span
+            ></label>
+            <input
+              type="password"
+              id="confirmPassword"
+              required
+              oninput="checkMatch()"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Complete Registration
+          </button>
+        </form>
+      </div>
+
+      <div id="summary-view" class="card-panel">
+        <div class="success-header">
+          <span style="font-size: 3rem; display: block; margin-bottom: 10px"
+            >🎉</span
+          >
+          <h2
+            style="
+              color: var(--primary-blue);
+              font-family: 'Poppins', sans-serif;
+            "
+          >
+            Registration Successful
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem">
+            Your data has been securely recorded.
+            NOW AGAIN SOME DATA FOR NEXT PAGE
+          </p>
+        </div>
+        <div id="summary-content"></div>
+        <a href="DATA.HTML" target="_blank" style="text-decoration: none;"><button
+          class="btn btn-primary"
+          onclick="alert(' NOW AGAIN SOME DATA FOR NEXT PAGE')"
+        >
+          CLICK HERE TO GO TO DASHBOARD
+        </button></a>
+      </div>
+    </div>
+
+    <footer>
+      <p class="footer-text">
+        © 2026 GURU Registry Systems. PERSONAL GUIDE FOR STUDENTS.
+      </p>
+    </footer>
+
+    <script>
+      /* --- 1. LOADER LOGIC (WAITS FOR FULL VIDEO) --- */
+      const loaderOverlay = document.getElementById("loader-overlay");
+      const loaderVideo = document.getElementById("loader-video");
+      const mainApp = document.getElementById("main-app");
+
+      function enterSite() {
+        // Unlock scroll
+        document.body.classList.remove("loading-locked");
+
+        // Fade out video
+        loaderOverlay.style.opacity = "0";
+        loaderOverlay.style.visibility = "hidden";
+
+        // Reveal Main App
+        setTimeout(() => {
+          mainApp.classList.add("visible");
+        }, 500);
+      }
+
+      // 1. Listen for when video ends naturally
+      loaderVideo.onended = function () {
+        console.log("Video finished. Entering site.");
+        enterSite();
+      };
+
+      // 2. Play video immediately
+      loaderVideo.play().catch((err) => {
+        // If browser blocks autoplay (unlikely with muted), log it
+        console.log("Autoplay blocked or error:", err);
+      });
+
+      /* --- 2. CRAZY DOT LIGHTING EFFECT --- */
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let dots = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initDots();
+      }
+
+      class Dot {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.baseColor = "rgba(203, 213, 225, 0.4)";
+          this.activeColor = "rgba(37, 99, 235, 1)";
+          this.size = 1.5;
+          this.active = false;
+          this.life = 0;
+        }
+        update() {
+          if (!this.active && Math.random() < 0.003) {
+            this.active = true;
+            this.life = 1;
+          }
+          if (this.active) {
+            this.life -= 0.03;
+            this.life = 0.03 > this.life ? 0 : this.life; // prevent negative
+            if (this.life <= 0) {
+              this.active = false;
+              this.life = 0;
+            }
+          }
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(
+            this.x,
+            this.y,
+            this.active ? this.size + 1.5 : this.size,
+            0,
+            Math.PI * 2
+          );
+          if (this.active) {
+            ctx.fillStyle = `rgba(37, 99, 235, ${this.life})`;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#3b82f6";
+          } else {
+            ctx.fillStyle = this.baseColor;
+            ctx.shadowBlur = 0;
+          }
+          ctx.fill();
+        }
+      }
+
+      function initDots() {
+        dots = [];
+        const spacing = 35;
+        for (let x = 0; x < canvas.width; x += spacing) {
+          for (let y = 0; y < canvas.height; y += spacing) {
+            dots.push(new Dot(x, y));
+          }
+        }
+      }
+      function animateDots() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        dots.forEach((dot) => {
+          dot.update();
+          dot.draw();
+        });
+        requestAnimationFrame(animateDots);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      animateDots();
+
+      /* --- 3. FORM LOGIC --- */
+      
+      // *** UPDATED: HARDCODED COUNTRY LIST (RELIABLE) ***
+      const allCountries = [
+        "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", 
+        "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", 
+        "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", 
+        "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", 
+        "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", 
+        "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", 
+        "Comoros", "Congo (Congo-Brazzaville)", "Costa Rica", "Croatia", "Cuba", 
+        "Cyprus", "Czechia (Czech Republic)", "Democratic Republic of the Congo", 
+        "Denmark", "Djibouti", "Dominica", "Dominican Republic", "East Timor (Timor-Leste)", 
+        "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", 
+        "Eswatini (fmr. 'Swaziland')", "Ethiopia", "Fiji", "Finland", "France", 
+        "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", 
+        "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", 
+        "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", 
+        "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", 
+        "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", 
+        "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", 
+        "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", 
+        "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", 
+        "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", 
+        "Myanmar (formerly Burma)", "Namibia", "Nauru", "Nepal", "Netherlands", 
+        "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", 
+        "Norway", "Oman", "Pakistan", "Palau", "Palestine State", "Panama", 
+        "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", 
+        "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", 
+        "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", 
+        "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", 
+        "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", 
+        "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", 
+        "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", 
+        "Thailand", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", 
+        "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", 
+        "United Kingdom", "United States of America", "Uruguay", "Uzbekistan", 
+        "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+      ];
+
+      const countrySelect = document.getElementById("country");
+      
+      // Clear and Populate
+      countrySelect.innerHTML = '<option value="">Select Country</option>';
+      
+      allCountries.forEach(countryName => {
+        let opt = document.createElement("option");
+        opt.value = countryName;
+        opt.textContent = countryName;
+        countrySelect.appendChild(opt);
+      });
+
+      function generateStrongPassword() {
+        const chars =
+          "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*";
+        let password = "";
+        for (let i = 0; i < 16; i++)
+          password += chars.charAt(Math.floor(Math.random() * chars.length));
+        document.getElementById("password").value = password;
+        document.getElementById("confirmPassword").value = password;
+        checkMatch();
+      }
+
+      function checkMatch() {
+        const p1 = document.getElementById("password").value;
+        const p2 = document.getElementById("confirmPassword").value;
+        const strengthBar = document.getElementById("password-strength");
+        const msg = document.getElementById("match-msg");
+
+        if (p2 === "") {
+          strengthBar.style.width = "0%";
+          msg.innerHTML = "";
+          return;
+        }
+        if (p1.length > 5) {
+          strengthBar.style.width = "100%";
+          strengthBar.style.backgroundColor = "var(--primary-blue)";
+        }
+
+        if (p1 === p2) {
+          msg.style.color = "green"; // Simple green for match
+          msg.innerText = "✓";
+          strengthBar.style.backgroundColor = "green";
+        } else {
+          msg.style.color = "red"; // Simple red for mismatch
+          msg.innerText = "✕";
+          strengthBar.style.backgroundColor = "red";
+        }
+      }
+
+      document
+        .getElementById("regForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (
+            document.getElementById("password").value !==
+            document.getElementById("confirmPassword").value
+          ) {
+            alert("Passwords do not match.");
+            return;
+          }
+
+          const data = {
+            Name:
+              document.getElementById("firstName").value +
+              " " +
+              document.getElementById("lastName").value,
+            Email: document.getElementById("email").value,
+            Country: document.getElementById("country").value,
+            Stream: document.getElementById("stream").value
+          };
+
+          const summaryContainer = document.getElementById("summary-content");
+          summaryContainer.innerHTML = "";
+          for (const [key, value] of Object.entries(data)) {
+            let row = document.createElement("div");
+            row.className = "data-row";
+            row.innerHTML = `<span class="data-label">${key}</span><span class="data-value">${value}</span>`;
+            summaryContainer.appendChild(row);
+          }
+
+          const formView = document.getElementById("registration-view");
+          formView.style.opacity = "0";
+          setTimeout(() => {
+            formView.style.display = "none";
+            const summaryView = document.getElementById("summary-view");
+            summaryView.style.display = "block";
+            void summaryView.offsetWidth;
+            summaryView.style.opacity = "1";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 300);
+        });
+    </script>
+  </body>
+</html>

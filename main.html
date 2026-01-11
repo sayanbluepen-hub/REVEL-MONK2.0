@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVEL MONK.COM</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-rich: #0f4c81;
+            --accent-sky: #38b6ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --glass-surface: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            background: #000; /* Fallback */
+        }
+
+        /* VIDEO BACKGROUND */
+        #bg-video {
+            position: fixed;
+            right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+
+        /* --- NEW: GO BACK BUTTON STYLES --- */
+        .back-btn {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: #ffffff;
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100; /* Ensures it stays on top */
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .back-btn:hover {
+            background: #ffffff;
+            color: var(--primary-rich);
+            transform: translateX(-5px); /* Slide effect */
+            box-shadow: 0 10px 25px rgba(56, 182, 255, 0.3);
+        }
+
+        .back-btn i {
+            font-size: 0.9rem;
+        }
+        /* ---------------------------------- */
+
+        /* MAIN CONTAINER */
+        .hub-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* HEADER SECTION */
+        .header {
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 3.5rem;
+            color: #ffffff;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .greeting-box {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.95rem;
+        }
+
+        /* APP GRID */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        /* APP CARD DESIGN */
+        .app-card {
+            background: var(--glass-surface);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px 25px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            opacity: 0; /* Hidden initially for animation */
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        /* Staggered Animation for 4 items */
+        .app-card:nth-child(1) { animation-delay: 0.1s; }
+        .app-card:nth-child(2) { animation-delay: 0.2s; }
+        .app-card:nth-child(3) { animation-delay: 0.3s; }
+        .app-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .app-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: #ffffff;
+            box-shadow: 0 30px 60px rgba(56, 182, 255, 0.25);
+            border-color: var(--accent-sky);
+        }
+
+        .icon-box {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            color: var(--primary-rich);
+            transition: 0.4s;
+        }
+
+        .app-card:hover .icon-box {
+            background: var(--primary-rich);
+            color: white;
+            transform: rotate(10deg);
+        }
+
+        .app-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .app-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .arrow {
+            margin-top: auto;
+            color: var(--accent-sky);
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: 0.3s;
+        }
+
+        .app-card:hover .arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* KEYFRAMES */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Fix */
+        @media (max-width: 600px) {
+            .logo { font-size: 2.5rem; }
+            .app-grid { grid-template-columns: 1fr; }
+            .back-btn { top: 15px; left: 15px; padding: 10px 20px; font-size: 0.85rem; }
+        }
+
+    </style>
+</head>
+<body onload="initHub()">
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="video.mp4" type="video/mp4">
+    </video>
+
+    <a href="DATA.HTML" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Go Back
+    </a>
+
+    <div class="hub-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-cube"></i> REVEL MONK
+            </div>
+            <div class="greeting-box">
+                <span id="greeting">Welcome Back MY REVEL MONK</span> | <span id="clock">--:--</span>
+            </div>
+        </div>
+
+        <div class="app-grid">
+            
+            <a href="finance.html" class="app-card">
+                <div class="icon-box">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="app-title">Finance</div>
+                <div class="app-desc">DON'T WASTE YOUR MONEY. YOUR PARENTS ARE DOING SUCH A HARDWORK.</div>
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <a href="graph.html" class="app-card">
+                <div class="icon-box">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="app-title">Graph</div>
+                <div class="app-desc">THIS IS FOR YOU JUST VISUAL THE GRAPH. TRACK YOUR DATA.</div>
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <a href="notes.html" class="app-card">
+                <div class="icon-box">
+                    <i class="fas fa-pen-to-square"></i>
+                </div>
+                <div class="app-title">Notes</div>
+                <div class="app-desc">MAKE A NOTES , WRITE YOUR IMPORTANT WORK , AND FOLLOW THE ROUTINE.</div>
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+
+            <a href="routine.html" class="app-card">
+                <div class="icon-box">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <div class="app-title">Routine</div>
+                <div class="app-desc">DO YOUR REBEL JOURNEY . DON'T LIE YOURSELF , FOLLOW YOUR ROUTINE .</div>
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        function initHub() {
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            
+            // Clock
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('clock').innerText = timeString;
+
+            // Greeting logic
+            const hr = now.getHours();
+            let greet = "Welcome";
+            if (hr < 12) greet = "Good Morning";
+            else if (hr < 18) greet = "Good Afternoon";
+            else greet = "Good Evening";
+            
+            document.getElementById('greeting').innerText = greet;
+        }
+    </script>
+
+</body>
+</html>

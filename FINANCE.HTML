@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REVEL MONK.COM</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --sidebar-bg: rgba(15, 23, 42, 0.95);
+        --surface: rgba(255, 255, 255, 0.92);
+        --primary: #0ea5e9;
+        --primary-dark: #0284c7;
+        --text-main: #334155;
+        --text-light: #64748b;
+        --text-white: #f8fafc;
+        --danger: #ef4444;
+        --success: #10b981;
+        --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --border-radius: 20px;
+        --font-main: "Inter", sans-serif;
+        --font-mono: "Roboto Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        color: var(--text-main);
+        font-family: var(--font-main);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        background: #f1f5f9;
+      }
+
+      /* --- LOADER --- */
+      #loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        background: #0f172a;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.8s ease-out, visibility 0.8s;
+      }
+      #loader-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.6;
+      }
+      .loader-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        animation: pulse 2s infinite;
+      }
+      .loader-title {
+        font-size: 3rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .loader-subtitle {
+        margin-top: 10px;
+        font-size: 1rem;
+        color: #cbd5e1;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.02);
+          opacity: 0.8;
+        }
+      }
+      .loader-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* --- SIDEBAR --- */
+      .sidebar {
+        width: 280px;
+        background: var(--sidebar-bg);
+        color: var(--text-white);
+        display: flex;
+        flex-direction: column;
+        padding: 30px;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        backdrop-filter: blur(10px);
+      }
+      .brand {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: 60px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-transform: uppercase;
+      }
+      .brand i {
+        color: var(--primary);
+      }
+      .nav-btn {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        padding: 16px 20px;
+        text-align: left;
+        font-family: var(--font-main);
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-white);
+        transform: translateX(5px);
+      }
+      .nav-btn.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+      }
+      .reset-group {
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 20px;
+      }
+      .reset-link {
+        color: #64748b;
+        font-size: 0.75rem;
+        text-align: left;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 8px 0;
+        transition: 0.3s;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+      .reset-link:hover {
+        color: var(--danger);
+      }
+
+      /* --- MAIN --- */
+      .main {
+        flex: 1;
+        padding: 50px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        background: rgba(241, 245, 249, 0.4);
+        backdrop-filter: blur(0px);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+      h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+        text-shadow: 0 2px 10px rgba(255, 255, 255, 0.5);
+      }
+      .subtitle {
+        color: var(--text-main);
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-top: 4px;
+      }
+      .clock {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        color: #0f172a;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(54, 34, 34, 0.05);
+        border: 1px solid white;
+      }
+
+      /* --- NEW "MAIN MENU" BUTTON STYLE (Matches Image) --- */
+      .main-menu-btn {
+        background-color: #f8fafc; /* Very light slate/white */
+        border: 1px solid #cbd5e1; /* Subtle gray border */
+        color: #475569; /* Slate text */
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        width: fit-content;
+      }
+
+      .main-menu-btn:hover {
+        background-color: white;
+        border-color: #94a3b8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        color: #1e293b;
+      }
+
+      .main-menu-btn i {
+        font-size: 0.9rem;
+        color: #64748b; /* Slightly lighter icon */
+      }
+      .main-menu-btn:hover i {
+        color: #334155;
+      }
+
+      /* CARDS */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 24px;
+        margin-bottom: 30px;
+      }
+      .card {
+        background: rgba(238, 235, 235, 0.177);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.195);
+        backdrop-filter: blur(10px);
+        transition: transform 0.2s;
+      }
+      .balance-label {
+        font-size: 0.85rem;
+        color: rgba(0, 0, 0, 0.748);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .balance-amount {
+        font-family: var(--font-main);
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-top: 10px;
+        letter-spacing: -1.5px;
+      }
+      .balance-amount.negative {
+        color: var(--danger);
+      }
+      .spent-amount {
+        font-family: var(--font-main);
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-top: 10px;
+        letter-spacing: -1px;
+      }
+
+      /* CHART & LIST */
+      .chart-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      select {
+        background: #f1f5f9;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        padding: 8px 16px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        outline: none;
+        font-size: 0.8rem;
+      }
+      .history-list {
+        list-style: none;
+        margin-top: 10px;
+      }
+      .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: 0.2s;
+      }
+      .history-item:last-child {
+        border-bottom: none;
+      }
+      .history-item:hover {
+        background: rgba(248, 250, 252, 0.5);
+      }
+      .history-item .details h4 {
+        font-size: 1rem;
+        color: #0f172a;
+        font-weight: 600;
+      }
+      .history-item .details p {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 4px;
+      }
+      .amt {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: 1rem;
+      }
+      .history-item.income .amt {
+        color: var(--success);
+      }
+      .history-item.expense .amt {
+        color: #0f172a;
+      }
+      .del-btn {
+        background: #fee2e2;
+        border: none;
+        color: var(--danger);
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-left: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+      }
+      .del-btn:hover {
+        background: var(--danger);
+        color: white;
+      }
+
+      /* FAB & MODAL */
+      .fab {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 70px;
+        height: 70px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(14, 165, 233, 0.5);
+        transition: 0.3s;
+        z-index: 100;
+      }
+      .fab:hover {
+        transform: translateY(-5px) rotate(90deg);
+        background: var(--primary-dark);
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 200;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.2s ease;
+      }
+      .modal-box {
+        background: white;
+        padding: 40px;
+        width: 420px;
+        border-radius: 24px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+      }
+      .type-selector {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+      }
+      .type-btn {
+        flex: 1;
+        padding: 14px;
+        background: #f1f5f9;
+        border: none;
+        border-radius: 12px;
+        color: #64748b;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: 0.2s;
+      }
+      .type-btn.active-inc {
+        background: #dcfce7;
+        color: #166534;
+        ring: 2px solid #166534;
+      }
+      .type-btn.active-exp {
+        background: #fee2e2;
+        color: #991b1b;
+        ring: 2px solid #991b1b;
+      }
+      input {
+        width: 100%;
+        padding: 16px;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        color: #0f172a;
+        font-family: var(--font-main);
+        font-weight: 500;
+        font-size: 1rem;
+        margin-bottom: 16px;
+        outline: none;
+        border-radius: 12px;
+        transition: 0.2s;
+      }
+      input:focus {
+        border-color: var(--primary);
+        background: white;
+      }
+      .btn-action {
+        width: 100%;
+        padding: 16px;
+        background: var(--primary);
+        color: white;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        border-radius: 12px;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        transition: 0.2s;
+      }
+      .btn-action:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <video autoplay muted loop playsinline id="loader-video">
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+      <div class="loader-content">
+        <div class="loader-title"><i class="fas fa-cube"></i> MONK FINANCE</div>
+        <div class="loader-subtitle">Professional Finance</div>
+      </div>
+    </div>
+
+    <nav class="sidebar">
+      <div class="brand"><i class="fas fa-cube"></i> MONK FINANCE</div>
+
+      <button
+        id="nav-dashboard"
+        class="nav-btn active"
+        onclick="switchView('dashboard', this)"
+      >
+        <i class="fas fa-th-large"></i> Dashboard
+      </button>
+      <button
+        id="nav-history"
+        class="nav-btn"
+        onclick="switchView('history', this)"
+      >
+        <i class="fas fa-exchange-alt"></i> Transactions
+      </button>
+
+      <a href="main.html" style="text-decoration: none">
+        <button class="nav-btn" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Go Back
+        </button></a
+      >
+
+      <div class="reset-group">
+        <button class="reset-link" onclick="resetLogs()">
+          <i class="fas fa-trash-alt"></i> Clear All History
+        </button>
+        <button class="reset-link" onclick="resetWallet()">
+          <i class="fas fa-edit"></i> Edit Balance
+        </button>
+        <button
+          class="reset-link"
+          onclick="deleteBalance()"
+          style="color: var(--danger)"
+        >
+          <i class="fas fa-eraser"></i> Delete Balance
+        </button>
+      </div>
+    </nav>
+
+    <main class="main">
+      <header>
+        <div>
+          <h1>Financial Overview</h1>
+          <div class="subtitle">Manage your wealth professionally.</div>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+      </header>
+
+      <div id="dashboard-view">
+        <div class="stats-grid">
+          <div class="card">
+            <div class="balance-label">Current Assets</div>
+            <div class="balance-amount" id="displayBalance">₹0.00</div>
+            <div
+              style="
+                margin-top: 15px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              "
+            >
+              <span
+                style="
+                  background: #dcfce7;
+                  color: #166534;
+                  padding: 4px 8px;
+                  border-radius: 6px;
+                  font-size: 0.75rem;
+                  font-weight: 700;
+                "
+                >ACTIVE</span
+              >
+              <span style="font-size: 0.75rem; color: #64748b"
+                >Main Wallet</span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <div class="balance-label">Monthly Spending</div>
+            <div class="spent-amount" id="displaySpent">₹0.00</div>
+            <div style="margin-top: 15px; font-size: 0.8rem; color: #64748b">
+              Based on selected month analytics.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="height: 450px; padding: 25px">
+          <div class="chart-controls">
+            <div style="font-weight: 700; color: #0f172a">Analytics</div>
+            <select id="monthSelector" onchange="updateChart()">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+          <div style="height: 340px; width: 100%">
+            <canvas id="expenseChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="history-view" class="hidden">
+        <button class="main-menu-btn" onclick="returnToDash()">
+          <i class="fas fa-arrow-left"></i> Main Menu
+        </button>
+
+        <div class="card">
+          <div class="balance-label" style="margin-bottom: 20px">
+            Recent Transactions
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </div>
+      </div>
+    </main>
+
+    <div class="fab" onclick="toggleModal(true)">
+      <i class="fas fa-plus"></i>
+    </div>
+
+    <div class="modal" id="entryModal">
+      <div class="modal-box">
+        <h3 style="margin-bottom: 20px; color: #0f172a; font-weight: 800">
+          New Transaction
+        </h3>
+        <div class="type-selector">
+          <div
+            class="type-btn active-exp"
+            id="btnExp"
+            onclick="setType('expense')"
+          >
+            Expense
+          </div>
+          <div class="type-btn" id="btnInc" onclick="setType('income')">
+            Income
+          </div>
+        </div>
+        <input
+          type="text"
+          id="descInput"
+          placeholder="Title (e.g. Groceries)"
+        />
+        <input type="number" id="amtInput" placeholder="Amount (₹)" />
+        <div
+          style="
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 600;
+          "
+        >
+          Date:
+        </div>
+        <input type="date" id="dateInput" />
+        <button class="btn-action" onclick="addTransaction()">
+          Add Transaction
+        </button>
+        <button
+          class="btn-action"
+          style="
+            background: transparent;
+            color: #64748b;
+            box-shadow: none;
+            margin-top: 10px;
+          "
+          onclick="toggleModal(false)"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // --- LOGIC ---
+      window.addEventListener("load", function () {
+        setTimeout(
+          () =>
+            document.getElementById("loader").classList.add("loader-hidden"),
+          3500
+        );
+      });
+
+      const STORAGE_KEY_DATA = "soul_finance_pro_v8_data";
+      const STORAGE_KEY_BAL = "soul_finance_pro_v8_bal";
+      const DEFAULT_CAPITAL = 0;
+      let transactions = [];
+      let baseCapital = DEFAULT_CAPITAL;
+      let chartInstance = null;
+      let currentType = "expense";
+
+      function init() {
+        const savedBal = localStorage.getItem(STORAGE_KEY_BAL);
+        if (savedBal) baseCapital = parseFloat(savedBal);
+        const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+        if (savedData) transactions = JSON.parse(savedData);
+        else {
+          transactions = [];
+          save();
+        }
+
+        document.getElementById("dateInput").valueAsDate = new Date();
+        document.getElementById("monthSelector").value = new Date().getMonth();
+        updateUI();
+        startClock();
+      }
+
+      function startClock() {
+        const update = () => {
+          document.getElementById("clock").innerText =
+            new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            });
+        };
+        update();
+        setInterval(update, 1000);
+      }
+
+      function setType(type) {
+        currentType = type;
+        document.getElementById("btnExp").className =
+          type === "expense" ? "type-btn active-exp" : "type-btn";
+        document.getElementById("btnInc").className =
+          type === "income" ? "type-btn active-inc" : "type-btn";
+      }
+
+      function calculateCurrentBalance() {
+        let bal = baseCapital;
+        transactions.forEach((t) => {
+          bal += t.type === "income" ? t.amount : -t.amount;
+        });
+        return bal;
+      }
+
+      function addTransaction() {
+        const desc = document.getElementById("descInput").value;
+        const amt = parseFloat(document.getElementById("amtInput").value);
+        const dateVal = document.getElementById("dateInput").value;
+
+        if (desc && amt > 0 && dateVal) {
+          let curBal = calculateCurrentBalance();
+          if (currentType === "expense" && (curBal <= 0 || curBal < amt)) {
+            alert(
+              "🚫 Insufficient Funds.\nCurrent Balance: ₹" + curBal.toFixed(2)
+            );
+            return;
+          }
+          transactions.unshift({
+            id: Date.now(),
+            desc: desc,
+            amount: amt,
+            type: currentType,
+            date: new Date(dateVal).toISOString(),
+          });
+          save();
+          toggleModal(false);
+          document.getElementById("descInput").value = "";
+          document.getElementById("amtInput").value = "";
+          document.getElementById("dateInput").valueAsDate = new Date();
+          updateUI();
+        } else {
+          alert("Please fill all fields correctly.");
+        }
+      }
+
+      function deleteEntry(id) {
+        if (confirm("Delete this record?")) {
+          transactions = transactions.filter((e) => e.id !== id);
+          save();
+          updateUI();
+        }
+      }
+
+      function save() {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(transactions));
+        localStorage.setItem(STORAGE_KEY_BAL, baseCapital.toString());
+      }
+
+      function resetLogs() {
+        if (confirm("Clear all history?")) {
+          transactions = [];
+          save();
+          updateUI();
+        }
+      }
+
+      function resetWallet() {
+        const newBal = prompt("New wallet balance:", baseCapital);
+        if (newBal !== null && !isNaN(newBal)) {
+          baseCapital = parseFloat(newBal);
+          save();
+          updateUI();
+        }
+      }
+
+      function deleteBalance() {
+        if (confirm("Reset Balance to ₹0?")) {
+          if (confirm("Clear history too?")) transactions = [];
+          baseCapital = 0;
+          save();
+          updateUI();
+        }
+      }
+
+      function updateUI() {
+        const currentBalance = calculateCurrentBalance();
+        const balEl = document.getElementById("displayBalance");
+        balEl.innerText = `₹${currentBalance.toFixed(2)}`;
+        balEl.className =
+          currentBalance < 0 ? "balance-amount negative" : "balance-amount";
+        if (currentBalance < 0) balEl.innerText += " (Overdrawn)";
+
+        const list = document.getElementById("historyList");
+        list.innerHTML = "";
+        if (transactions.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding: 40px; color:#94a3b8;"><i class="fas fa-wind" style="font-size: 2rem; margin-bottom:10px; color: #cbd5e1;"></i><br>No transactions found.</div>`;
+        }
+        transactions.forEach((t) => {
+          const date = new Date(t.date).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+          const sign = t.type === "income" ? "+" : "-";
+          list.innerHTML += `
+                    <li class="history-item ${t.type}">
+                        <div class="details"><h4>${
+                          t.desc
+                        }</h4><p>${date}</p></div>
+                        <div style="display:flex; align-items:center;">
+                            <span class="amt">${sign} ₹${t.amount.toFixed(
+            2
+          )}</span>
+                            <button class="del-btn" onclick="deleteEntry(${
+                              t.id
+                            })"><i class="fas fa-times"></i></button>
+                        </div>
+                    </li>`;
+        });
+        updateChart();
+      }
+
+      function updateChart() {
+        const ctx = document.getElementById("expenseChart").getContext("2d");
+        const selectedMonth = parseInt(
+          document.getElementById("monthSelector").value
+        );
+        const year = new Date().getFullYear();
+        const daysInMonth = new Date(year, selectedMonth + 1, 0).getDate();
+        const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+        const dayData = new Array(daysInMonth).fill(0);
+        let monthlySpent = 0;
+
+        transactions.forEach((t) => {
+          const d = new Date(t.date);
+          if (
+            t.type === "expense" &&
+            d.getMonth() === selectedMonth &&
+            d.getFullYear() === year
+          ) {
+            dayData[d.getDate() - 1] += t.amount;
+            monthlySpent += t.amount;
+          }
+        });
+
+        document.getElementById(
+          "displaySpent"
+        ).innerText = `₹${monthlySpent.toFixed(2)}`;
+        if (chartInstance) chartInstance.destroy();
+
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, "rgba(14, 165, 233, 0.9)");
+        gradient.addColorStop(1, "rgba(14, 165, 233, 0.1)");
+
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Daily Spend",
+                data: dayData,
+                backgroundColor: gradient,
+                borderRadius: 4,
+                barThickness: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                grid: { color: "#e2e8f0", borderDash: [5, 5] },
+                ticks: { color: "#64748b", font: { family: "Inter" } },
+                beginAtZero: true,
+              },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: "#64748b",
+                  font: { family: "Inter", size: 10 },
+                  maxTicksLimit: 10,
+                },
+              },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#0f172a",
+                titleFont: { family: "Inter" },
+                bodyFont: { family: "Inter" },
+                padding: 10,
+                callbacks: {
+                  label: function (context) {
+                    return `Spent: ₹${context.raw}`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function switchView(viewName, btn) {
+        document.getElementById("dashboard-view").classList.add("hidden");
+        document.getElementById("history-view").classList.add("hidden");
+        document.getElementById(viewName + "-view").classList.remove("hidden");
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+      }
+
+      function returnToDash() {
+        switchView("dashboard", document.getElementById("nav-dashboard"));
+      }
+
+      function toggleModal(show) {
+        const modal = document.getElementById("entryModal");
+        modal.style.display = show ? "flex" : "none";
+        if (show) {
+          setType("expense");
+          document.getElementById("dateInput").valueAsDate = new Date();
+        }
+      }
+
+      function goBack() {
+        window.history.back();
+      }
+
+      window.onclick = function (event) {
+        if (event.target == document.getElementById("entryModal"))
+          toggleModal(false);
+      };
+
+      init();
+    </script>
+  </body>
+</html>

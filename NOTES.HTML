@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVEL MONK.COM</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #2563eb; /* Corporate Blue */
+            --primary-hover: #1d4ed8;
+            --bg-body: #f1f5f9;
+            --bg-sidebar: #ffffff;
+            --bg-paper: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- LOADER SCREEN --- */
+        #loader-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            transition: opacity 0.8s ease;
+            overflow: hidden;
+        }
+
+        #loader-bg-video {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 0;
+        }
+
+        .loader-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.2); z-index: 1;
+        }
+        
+        .loader-content {
+            position: relative; z-index: 2;
+            text-align: center; color: white;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .loader-title { 
+            font-size: 2.5rem; font-weight: 700; letter-spacing: 2px; 
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+        }
+        
+        .loader-sub { 
+            font-size: 0.85rem; letter-spacing: 5px; margin-top: 15px; 
+            opacity: 0.9; text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HEADER --- */
+        header {
+            height: 60px; background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .brand-section { display: flex; align-items: center; gap: 15px; }
+        .brand-logo { 
+            font-weight: 700; font-size: 1.1rem; color: var(--primary); 
+            display: flex; align-items: center; gap: 8px;
+        }
+        .separator { width: 1px; height: 20px; background: var(--border); }
+        
+        .return-btn {
+            text-decoration: none; color: var(--text-muted);
+            font-size: 0.85rem; font-weight: 500;
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 16px; border-radius: 6px;
+            background: #f8fafc; border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .return-btn:hover { background: #e2e8f0; color: var(--text-main); }
+
+        .user-profile {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.85rem; color: var(--text-muted);
+            cursor: pointer; padding: 6px 12px;
+            border-radius: 6px; transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .user-profile:hover { background: #f1f5f9; border-color: var(--border); }
+        .avatar {
+            width: 32px; height: 32px; background: var(--primary);
+            color: white; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* --- WORKSPACE --- */
+        .workspace { display: flex; height: calc(100vh - 60px); }
+
+        .sidebar {
+            width: 280px; background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+        }
+
+        .sidebar-controls {
+            padding: 16px; border-bottom: 1px solid var(--border);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .search-wrapper { position: relative; }
+        .search-wrapper i {
+            position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+            color: #94a3b8; font-size: 0.8rem;
+        }
+        .search-input {
+            width: 100%; padding: 8px 8px 8px 32px;
+            border: 1px solid var(--border); border-radius: 6px;
+            font-size: 0.85rem; outline: none; background: #f8fafc;
+        }
+        .search-input:focus { border-color: var(--primary); background: #fff; }
+
+        .btn-new {
+            background: var(--primary); color: white;
+            border: none; padding: 10px; border-radius: 6px;
+            font-weight: 600; font-size: 0.85rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+        .btn-new:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        .nav-categories {
+            padding: 10px 16px; display: flex; gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-pill {
+            font-size: 0.75rem; font-weight: 600;
+            color: var(--text-muted); cursor: pointer;
+            padding: 6px 0; position: relative;
+        }
+        .nav-pill:hover { color: var(--text-main); }
+        .nav-pill.active { color: var(--primary); }
+        .nav-pill.active::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--primary);
+        }
+
+        .note-list { flex: 1; overflow-y: auto; list-style: none; }
+        .note-item {
+            padding: 16px; border-bottom: 1px solid var(--border);
+            cursor: pointer; transition: 0.2s; border-left: 3px solid transparent;
+        }
+        .note-item:hover { background: #f8fafc; }
+        .note-item.active { background: #eff6ff; border-left-color: var(--primary); }
+        .note-item h4 { font-size: 0.9rem; margin-bottom: 4px; color: var(--text-main); }
+        .note-item p { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .note-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.7rem; color: #94a3b8; }
+
+        /* --- EDITOR AREA --- */
+        .editor-wrapper {
+            flex: 1; display: flex; flex-direction: column;
+            background: #fff; margin: 16px;
+            border-radius: 8px; box-shadow: var(--shadow);
+            border: 1px solid var(--border); overflow: hidden;
+        }
+
+        .toolbar {
+            padding: 10px 20px; background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: flex; gap: 8px; align-items: center;
+        }
+        .tool-btn {
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); background: #fff;
+            border-radius: 4px; color: var(--text-muted); cursor: pointer;
+            font-size: 0.8rem; transition: 0.2s;
+        }
+        .tool-btn:hover { color: var(--primary); border-color: var(--primary); background: #eff6ff; }
+        
+        .status-select {
+            padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border);
+            font-size: 0.75rem; color: var(--text-main); outline: none; cursor: pointer;
+            margin-left: 10px; background: white;
+        }
+
+        .spacer { flex: 1; }
+        
+        .save-status { font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: 5px; opacity: 0; transition: 0.5s; }
+        .save-status.show { opacity: 1; }
+
+        .editor-header { padding: 20px 40px 0 40px; }
+        #titleInput {
+            width: 100%; border: none; outline: none;
+            font-size: 1.8rem; font-weight: 700;
+            color: var(--text-main); font-family: 'Inter', sans-serif;
+            margin-bottom: 10px;
+        }
+        #titleInput::placeholder { color: #cbd5e1; }
+        
+        .tag-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .tag-icon { color: var(--text-muted); font-size: 0.8rem; }
+        #tagsInput {
+            border: none; outline: none; background: #f1f5f9;
+            padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;
+            width: 200px; color: var(--text-main);
+        }
+
+        /* CHANGED: Div styles for Rich Text */
+        #contentInput {
+            flex: 1; 
+            padding: 20px 40px;
+            border: none; 
+            outline: none; 
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem; 
+            line-height: 1.6;
+            color: #334155;
+            overflow-y: auto; 
+            white-space: pre-wrap;
+        }
+
+        .editor-footer {
+            padding: 8px 20px; border-top: 1px solid var(--border);
+            background: #fff; font-size: 0.7rem; color: var(--text-muted);
+            display: flex; justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader-screen">
+        <video autoplay muted loop playsinline id="loader-bg-video">
+            <source src="video.mp4" type="video/mp4">
+        </video>
+        <div class="loader-overlay"></div>
+        <div class="loader-content">
+            <div class="loader-title"><i class="fas fa-cube"></i> MONK NOTES</div>
+            <div class="loader-sub">SYSTEM INITIALIZING...</div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand-section">
+            <a href="main.html" class="return-btn"><i class="fas fa-arrow-left"></i> Return</a>
+            <div class="separator"></div>
+            <div class="brand-logo"><i class="fas fa-layer-group"></i> MONK NOTES <span style="font-weight:300; color:#999;">Workspace</span></div>
+        </div>
+        <div class="user-profile" onclick="updateUserProfile()" title="Click to edit profile">
+            <span id="userNameDisplay">Sayan Sarkar</span>
+            <div class="avatar" id="userAvatarDisplay">S</div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="sidebar-controls">
+                <button class="btn-new" onclick="createNew()">
+                    <i class="fas fa-plus"></i> Create New Document
+                </button>
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" placeholder="Search notes..." id="searchInput" onkeyup="filterNotes()">
+                </div>
+            </div>
+            
+            <div class="nav-categories">
+                <div class="nav-pill active" id="tab-all" onclick="switchTab('all')">All Notes</div>
+                <div class="nav-pill" id="tab-draft" onclick="switchTab('draft')">Drafts</div>
+                <div class="nav-pill" id="tab-archived" onclick="switchTab('archived')">Archived</div>
+            </div>
+
+            <ul class="note-list" id="noteList"></ul>
+        </aside>
+
+        <main class="editor-wrapper">
+            <div class="toolbar">
+                <button class="tool-btn" onclick="formatText('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                <button class="tool-btn" onclick="formatText('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                <button class="tool-btn" onclick="formatText('list')" title="List"><i class="fas fa-list-ul"></i></button>
+                <button class="tool-btn" onclick="formatText('code')" title="Code"><i class="fas fa-code"></i></button>
+                
+                <select id="statusSelect" class="status-select" onchange="updateNoteStatus()">
+                    <option value="note">Active Note</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                </select>
+
+                <div class="spacer"></div>
+                
+                <div class="save-status" id="saveStatus">
+                    <i class="fas fa-check-circle"></i> Changes Saved
+                </div>
+                <button class="tool-btn" style="color:var(--danger);" onclick="deleteCurrentNote()" title="Delete">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+
+            <div class="editor-header">
+                <input type="text" id="titleInput" placeholder="Untitled Document">
+                <div class="tag-row">
+                    <i class="fas fa-tag tag-icon"></i>
+                    <input type="text" id="tagsInput" placeholder="Add tags (e.g., work, idea)">
+                </div>
+            </div>
+
+            <div id="contentInput" contenteditable="true" oninput="updateStats()"></div>
+
+            <div class="editor-footer">
+                <span id="dateMeta">Created: --/--/--</span>
+                <span id="wordCount">0 words | 0 characters</span>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- LOADER ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader-screen');
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 800);
+            }, 4000); 
+        });
+
+        // --- DATA & INIT ---
+        const DB_KEY = 'pronotes_db_v3'; 
+        const USER_KEY = 'pronotes_user_v1';
+        let notes = [];
+        let currentNoteId = null;
+        let activeTab = 'all'; 
+
+        function init() {
+            const stored = localStorage.getItem(DB_KEY);
+            if (stored) notes = JSON.parse(stored);
+            
+            const storedUser = localStorage.getItem(USER_KEY);
+            if (storedUser) {
+                const user = JSON.parse(storedUser);
+                setProfileUI(user.name);
+            }
+
+            if (notes.length === 0) {
+                createNew();
+                document.getElementById('titleInput').value = "Welcome to ProNotes";
+                // CHANGED: Use HTML for visual formatting
+                document.getElementById('contentInput').innerHTML = "Try using the toolbar above to add <b>Bold</b> or <i>Italic</i> text!";
+                saveNote();
+            } else {
+                renderList();
+                loadNote(notes[0].id);
+            }
+        }
+
+        // --- UPDATED VISUAL FORMATTING FUNCTION ---
+        function formatText(cmd) {
+            if (cmd === 'list') cmd = 'insertUnorderedList';
+            if (cmd === 'code') {
+                // Basic code styling (Monospace)
+                document.execCommand('fontName', false, 'Courier New');
+            } else {
+                // Applies Bold/Italic visually
+                document.execCommand(cmd, false, null);
+            }
+            
+            // Keep focus in the editor and save
+            document.getElementById('contentInput').focus();
+            updateStats();
+            saveNote();
+        }
+
+        // --- CORE FUNCTIONS ---
+        function updateUserProfile() {
+            const currentName = document.getElementById('userNameDisplay').innerText;
+            const newName = prompt("Enter your name:", currentName);
+            if (newName && newName.trim() !== "") {
+                setProfileUI(newName);
+                localStorage.setItem(USER_KEY, JSON.stringify({ name: newName }));
+            }
+        }
+
+        function setProfileUI(name) {
+            document.getElementById('userNameDisplay').innerText = name;
+            document.getElementById('userAvatarDisplay').innerText = name.charAt(0).toUpperCase();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            renderList();
+        }
+
+        function createNew() {
+            currentNoteId = null;
+            document.getElementById('titleInput').value = '';
+            // CHANGED: Reset innerHTML
+            document.getElementById('contentInput').innerHTML = '';
+            document.getElementById('tagsInput').value = '';
+            document.getElementById('dateMeta').innerText = `New Entry`;
+            document.getElementById('wordCount').innerText = `0 words | 0 characters`;
+            document.getElementById('statusSelect').value = 'note';
+            document.getElementById('titleInput').focus();
+            document.querySelectorAll('.note-item').forEach(el => el.classList.remove('active'));
+        }
+
+        function saveNote() {
+            const title = document.getElementById('titleInput').value.trim() || 'Untitled Document';
+            // CHANGED: Get innerHTML (Visual content)
+            const content = document.getElementById('contentInput').innerHTML; 
+            const tags = document.getElementById('tagsInput').value;
+            const status = document.getElementById('statusSelect').value;
+            
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            if (!currentNoteId) {
+                const newNote = {
+                    id: Date.now(),
+                    title: title, content: content, tags: tags, status: status,
+                    date: dateStr, timestamp: now.getTime()
+                };
+                notes.unshift(newNote);
+                currentNoteId = newNote.id;
+            } else {
+                const note = notes.find(n => n.id === currentNoteId);
+                if(note) {
+                    note.title = title; note.content = content; note.tags = tags; note.status = status;
+                    notes = notes.filter(n => n.id !== currentNoteId);
+                    notes.unshift(note);
+                }
+            }
+
+            localStorage.setItem(DB_KEY, JSON.stringify(notes));
+            renderList();
+            showSaveStatus();
+        }
+
+        function loadNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                currentNoteId = note.id;
+                document.getElementById('titleInput').value = note.title;
+                // CHANGED: Set innerHTML
+                document.getElementById('contentInput').innerHTML = note.content; 
+                document.getElementById('tagsInput').value = note.tags || '';
+                document.getElementById('dateMeta').innerText = `Created: ${note.date}`;
+                document.getElementById('statusSelect').value = note.status || 'note';
+                updateStats();
+                
+                document.querySelectorAll('.note-item').forEach(el => el.classList.remove('active'));
+                const item = document.getElementById(`item-${id}`);
+                if(item) item.classList.add('active');
+            }
+        }
+
+        function updateNoteStatus() { if(currentNoteId) saveNote(); }
+
+        function deleteCurrentNote() {
+            if(!currentNoteId) return;
+            if(confirm("Are you sure you want to delete this document?")) {
+                notes = notes.filter(n => n.id !== currentNoteId);
+                localStorage.setItem(DB_KEY, JSON.stringify(notes));
+                renderList();
+                if(notes.length > 0) loadNote(notes[0].id); else createNew();
+            }
+        }
+
+        function renderList(filterText = '') {
+            const list = document.getElementById('noteList');
+            list.innerHTML = '';
+            const searchQ = filterText.toLowerCase();
+
+            const filteredNotes = notes.filter(n => {
+                // Check plain text for search so HTML tags don't interfere
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = n.content;
+                const plainText = (tempDiv.innerText || '').toLowerCase();
+                
+                const matchesSearch = n.title.toLowerCase().includes(searchQ) || plainText.includes(searchQ);
+                const noteStatus = n.status || 'note'; 
+                let matchesTab = false;
+                if (activeTab === 'all') matchesTab = true;
+                if (activeTab === 'draft' && noteStatus === 'draft') matchesTab = true;
+                if (activeTab === 'archived' && noteStatus === 'archived') matchesTab = true;
+                return matchesSearch && matchesTab;
+            });
+
+            filteredNotes.forEach(note => {
+                const li = document.createElement('li');
+                li.className = 'note-item';
+                if(currentNoteId === note.id) li.classList.add('active');
+                li.id = `item-${note.id}`;
+                li.onclick = () => loadNote(note.id);
+
+                // Convert HTML to plain text for the sidebar snippet
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = note.content;
+                const plainText = tempDiv.innerText || 'No text';
+                const snippet = plainText.substring(0, 40) + (plainText.length > 40 ? '...' : '');
+
+                let statusBadge = '';
+                if(note.status === 'draft') statusBadge = '<span style="color:var(--danger)">• Draft</span>';
+                if(note.status === 'archived') statusBadge = '<span style="color:var(--text-muted)">• Archived</span>';
+
+                li.innerHTML = `
+                    <h4>${note.title}</h4>
+                    <p>${snippet}</p>
+                    <div class="note-meta"><span>${note.date} ${statusBadge}</span></div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function filterNotes() { renderList(document.getElementById('searchInput').value); }
+
+        function updateStats() {
+            // CHANGED: Count based on innerText (ignoring HTML tags)
+            const text = document.getElementById('contentInput').innerText;
+            const charCount = text.length;
+            const wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            document.getElementById('wordCount').innerText = `${wordCount} words | ${charCount} characters`;
+        }
+
+        function showSaveStatus() {
+            const status = document.getElementById('saveStatus');
+            status.classList.add('show');
+            setTimeout(() => { status.classList.remove('show'); }, 2000);
+        }
+
+        let timeoutId;
+        // CHANGED: Use individual event listeners to ensure they attach correctly to the DIV
+        document.getElementById('titleInput').addEventListener('input', () => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(saveNote, 1000);
+        });
+        document.getElementById('tagsInput').addEventListener('input', () => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(saveNote, 1000);
+        });
+        // Attach input listener to the contenteditable div
+        document.getElementById('contentInput').addEventListener('input', () => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(saveNote, 1000);
+            updateStats();
+        });
+
+        init();
+    </script>
+</body>
+</html>

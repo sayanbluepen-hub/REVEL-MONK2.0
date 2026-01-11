@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REVEL MONK</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Deep Tech Gradient Background Colors */
+        --bg-gradient-1: #0f2027;
+        --bg-gradient-2: #203a43;
+        --bg-gradient-3: #2c5364;
+
+        --panel-bg: rgba(255, 255, 255, 0.9);
+        --panel-border: 1px solid rgba(255, 255, 255, 0.6);
+
+        --primary: #004e92;
+        --secondary: #000428;
+        --accent: #00c6ff;
+
+        --text-main: #1a202c;
+        --text-dim: #5a6b7c;
+
+        --success: #11998e;
+
+        --font-code: "JetBrains Mono", monospace;
+        --font-display: "Rajdhani", sans-serif;
+
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        --hover-shadow: 0 20px 40px rgba(0, 78, 146, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        outline: none;
+      }
+
+      body {
+        /* Static fallback */
+        background-color: var(--bg-gradient-1);
+        /* Deep Space Gradient */
+        background: linear-gradient(
+          135deg,
+          var(--bg-gradient-1),
+          var(--bg-gradient-2),
+          var(--bg-gradient-3)
+        );
+        color: var(--text-main);
+        font-family: var(--font-code);
+        height: 100vh;
+        overflow: hidden; /* This prevents full page scroll */
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* --- ANIMATED BACKGROUND --- */
+      #fxCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* --- LAYOUT --- */
+      .interface {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        /* Header | Main Content | Footer */
+        grid-template-rows: 80px 1fr 40px;
+        grid-template-columns: 260px 1fr 340px; /* Sidebar | Main | Profile */
+        gap: 20px;
+        padding: 20px;
+        max-width: 1920px;
+        margin: 0 auto;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+      .interface.active {
+        opacity: 1;
+      }
+
+      .glass-panel {
+        background: var(--panel-bg);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: var(--panel-border);
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+          box-shadow 0.3s ease;
+      }
+      /* EFFECT: Hover lift on panels */
+      .glass-panel:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--hover-shadow);
+      }
+
+      /* --- HEADER --- */
+      header {
+        grid-column: 1 / -1; /* Spans across all columns */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 25px;
+      }
+      h1 {
+        font-family: var(--font-display);
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 2px;
+        line-height: 1;
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+      }
+      .sub-head {
+        font-size: 0.7rem;
+        letter-spacing: 4px;
+        color: var(--text-dim);
+        font-weight: 600;
+        margin-top: 5px;
+      }
+      .datetime-widget {
+        text-align: right;
+        font-family: var(--font-display);
+      }
+      #clock-time {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-main);
+      }
+      #clock-date {
+        font-size: 0.9rem;
+        color: var(--primary);
+        letter-spacing: 1px;
+        font-weight: 600;
+      }
+
+      /* --- LEFT SIDEBAR (MENU) --- */
+      .sidebar-left {
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        overflow-y: auto; /* FIX: Allows scrolling on small screens */
+        scrollbar-width: none;
+      }
+
+      .nav-btn {
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        color: var(--text-dim);
+        border-left: 4px solid transparent; /* Hidden border for animation */
+      }
+      /* EFFECT: Menu Hover & Active State */
+      .nav-btn:hover {
+        background: #fff;
+        color: var(--primary);
+        transform: translateX(8px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+      .nav-btn i {
+        width: 20px;
+        text-align: center;
+        font-size: 1.1rem;
+      }
+
+      .nav-active {
+        background: #fff;
+        color: var(--primary);
+        border-left-color: var(--primary); /* Blue bar on left */
+        box-shadow: 0 5px 20px rgba(0, 78, 146, 0.15);
+      }
+
+      /* --- CENTER DASHBOARD --- */
+      .main-display {
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto; /* Scrollable center */
+        padding-right: 5px;
+        scrollbar-width: none; /* Hide scrollbar Firefox */
+      }
+      .main-display::-webkit-scrollbar {
+        display: none;
+      } /* Hide scrollbar Chrome */
+
+      .search-container {
+        padding: 15px;
+        display: flex;
+        gap: 10px;
+      }
+      .search-input {
+        flex: 1;
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e0;
+        font-family: var(--font-code);
+        transition: 0.3s;
+        background: rgba(255, 255, 255, 0.6);
+      }
+      .search-input:focus {
+        background: #fff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 78, 146, 0.1);
+      }
+      .search-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+      .search-btn:hover {
+        background: var(--secondary);
+        transform: scale(1.05);
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        flex: 1;
+      }
+      .study-checker,
+      .visuals-panel {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* EFFECT: Task Item Slide In & Hover */
+      .task-item {
+        background: rgba(255, 255, 255, 0.7);
+        margin-bottom: 10px;
+        padding: 12px 15px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 4px solid var(--text-dim);
+        cursor: pointer;
+        transition: 0.3s;
+        animation: slideIn 0.3s ease-out;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .task-item:hover {
+        background: #fff;
+        transform: scale(1.02) translateX(5px);
+        border-left-color: var(--accent);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+      .task-item.done {
+        text-decoration: line-through;
+        opacity: 0.6;
+        border-left-color: var(--success);
+      }
+
+      /* --- RIGHT SIDEBAR (PROFILE FIXED) --- */
+      .sidebar-right {
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto; /* FIX: Allows scrolling if profile is too tall */
+        scrollbar-width: none;
+      }
+      .sidebar-right::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* *** PROFILE CARD STYLE *** */
+      .profile-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        padding: 40px 30px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        flex-shrink: 0; /* Prevents card from shrinking */
+      }
+      /* EFFECT: Profile Card 3D Lift */
+      .profile-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0, 78, 146, 0.25);
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+      }
+      .avatar-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #e3ebf5;
+        border: 3px solid var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: var(--primary);
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 10px 25px rgba(0, 78, 146, 0.3);
+      }
+      .avatar-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .profile-name {
+        font-family: var(--font-display);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--secondary);
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+      }
+
+      .profile-id {
+        font-family: var(--font-code);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+        margin-bottom: 30px;
+      }
+
+      .stats-box {
+        background: #f8fafc;
+        width: 100%;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.85rem;
+      }
+      .stat-row:last-child {
+        border-bottom: none;
+      }
+      .stat-label {
+        color: var(--text-dim);
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .stat-value {
+        color: var(--secondary);
+        font-weight: 800;
+        text-align: right;
+      }
+      .status-online {
+        color: var(--success);
+        font-weight: bold;
+      }
+
+      /* --- FOOTER --- */
+      footer {
+        grid-column: 1 / -1; /* Spans across entire width */
+        grid-row: 3; /* Forces it to the bottom row */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(
+          255,
+          255,
+          255,
+          0.5
+        ); /* Light color to be visible on dark bg */
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        font-weight: 600;
+      }
+
+      /* --- SIGNUP FORM OVERLAY --- */
+      #signup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(240, 242, 245, 0.98);
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.5s ease;
+      }
+      .signup-box {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        width: 500px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      @keyframes popUp {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .signup-box h2 {
+        font-family: var(--font-display);
+        color: var(--primary);
+        margin-bottom: 25px;
+        font-size: 2.2rem;
+      }
+
+      /* Pic Upload Circle */
+      .pic-upload-label {
+        display: block;
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: #f0f2f5;
+        border: 2px dashed #cbd5e0;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pic-upload-label:hover {
+        border-color: var(--primary);
+        background: #e3ebf5;
+      }
+      .pic-upload-label i {
+        font-size: 1.5rem;
+        color: #a0aec0;
+      }
+      #preview-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+
+      .form-group {
+        margin-bottom: 12px;
+        text-align: left;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: bold;
+        margin-bottom: 4px;
+        color: var(--text-dim);
+      }
+      .form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        font-family: var(--font-code);
+        transition: 0.3s;
+      }
+      .form-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 78, 146, 0.1);
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: 0.3s;
+        font-size: 1rem;
+      }
+      .submit-btn:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      /* --- LOADER --- */
+      #loader-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        z-index: 5000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid #e2e8f0;
+        border-top: 5px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* --- SECURITY REGISTRATION CARD --- */
+      #security-registration-view {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f7fafc; /* Light gray background */
+        z-index: 99999; /* Forces on top of everything */
+        display: none;
+        justify-content: center;
+        align-items: center;
+        font-family: var(--font-display);
+      }
+
+      .reg-card-container {
+        width: 100%;
+        max-width: 700px;
+        animation: slideUp 0.5s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .reg-card-box {
+        background: white;
+        padding: 50px;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border: 1px solid #e2e8f0;
+      }
+
+      .confetti-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        animation: pop 0.4s ease;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0);
+        }
+        80% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .reg-details {
+        margin: 30px 0;
+        border-top: 1px solid #edf2f7;
+      }
+
+      .reg-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf2f7;
+        text-align: left;
+      }
+
+      .reg-label {
+        color: #a0aec0;
+        font-weight: 500;
+      }
+
+      .reg-value {
+        color: #1a202c;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .dashboard-btn {
+        background: #3182ce;
+        color: white;
+        border: none;
+        padding: 18px 40px;
+        border-radius: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.3s;
+        font-family: var(--font-code);
+        margin-top: 20px;
+      }
+
+      .dashboard-btn:hover {
+        background: #2c5282;
+        box-shadow: 0 5px 15px rgba(49, 130, 206, 0.4);
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  </head>
+  <body>
+    <div id="security-registration-view">
+      <div class="reg-card-container">
+        <div style="text-align: center; margin-bottom: 20px">
+          <h1 style="color: var(--primary); letter-spacing: 2px">REVEL MONK</h1>
+          <small style="color: var(--text-dim); letter-spacing: 4px"
+            >STUDENT HELPER</small
+          >
+        </div>
+
+        <div class="reg-card-box">
+          <div class="confetti-icon">🎉</div>
+          <h2 style="color: #2d3748; margin-bottom: 10px">
+            Registration Successful
+          </h2>
+          <p style="color: #718096; font-size: 0.9rem; margin-bottom: 30px">
+            Your data has been securely recorded. NOW AGAIN SOME DATA FOR NEXT
+            PAGE
+          </p>
+
+          <div class="reg-details">
+            <div class="reg-row">
+              <span class="reg-label">Name</span>
+              <span class="reg-value" id="card-display-name">---</span>
+            </div>
+            <div class="reg-row">
+              <span class="reg-label">Email</span>
+              <span class="reg-value" id="card-display-email">---</span>
+            </div>
+            <div class="reg-row">
+              <span class="reg-label">Location</span>
+              <span class="reg-value" id="card-display-location">---</span>
+            </div>
+            <div class="reg-row">
+              <span class="reg-label">Stream</span>
+              <span class="reg-value" id="card-display-stream">---</span>
+            </div>
+          </div>
+
+          <button class="dashboard-btn" onclick="closeRegistrationCard()">
+            CLICK HERE TO GO TO DASHBOARD
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="signup-overlay">
+      <div class="signup-box">
+        <h2>SYSTEM REGISTRATION</h2>
+
+        <label class="pic-upload-label" title="Upload Profile Picture">
+          <input
+            type="file"
+            id="in-pic"
+            accept="image/*"
+            style="display: none"
+            onchange="previewFile()"
+          />
+          <img id="preview-img" />
+          <i class="fas fa-cloud-upload-alt" id="camera-icon"></i>
+        </label>
+
+        <div style="display: flex; gap: 10px">
+          <div class="form-group" style="flex: 2">
+            <label>FULL NAME</label>
+            <input
+              type="text"
+              id="in-name"
+              class="form-input"
+              placeholder="YOUR FULL NAME..."
+            />
+          </div>
+          <div class="form-group" style="flex: 1">
+            <label>STUDENT ID</label>
+            <input
+              type="text"
+              id="in-id"
+              class="form-input"
+              placeholder="GIVEN ID.."
+            />
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 10px">
+          <div style="flex: 1">
+            <label>AGE</label>
+            <input
+              type="number"
+              id="in-age"
+              class="form-input"
+              placeholder="00"
+            />
+          </div>
+          <div style="flex: 1">
+            <label>GENDER</label>
+            <select id="in-gender" class="form-input">
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 10px">
+          <div style="flex: 2">
+            <label>STREAM</label>
+            <input
+              type="text"
+              id="in-stream"
+              class="form-input"
+              placeholder="YOUR STREAM.."
+            />
+          </div>
+          <div style="flex: 1">
+            <label>SECTION</label>
+            <input
+              type="text"
+              id="in-section"
+              class="form-input"
+              placeholder="SECTION.."
+            />
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 10px">
+          <div style="flex: 1">
+            <label>PHONE NO.</label>
+            <input
+              type="text"
+              id="in-phone"
+              class="form-input"
+              placeholder="+91 0000..."
+            />
+          </div>
+          <div style="flex: 1">
+            <label>HOME / CITY</label>
+            <input
+              type="text"
+              id="in-location"
+              class="form-input"
+              placeholder="City, State"
+            />
+          </div>
+        </div>
+
+        <button class="submit-btn" onclick="registerUser()">
+          INITIALIZE SYSTEM
+        </button>
+      </div>
+    </div>
+
+    <div id="loader-layer">
+      <div class="loader-spinner"></div>
+      <h3
+        style="margin-top: 20px; font-family: 'Rajdhani'; letter-spacing: 3px"
+      >
+        LOADING USER PROFILE...
+      </h3>
+    </div>
+
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="interface" id="main-interface">
+      <header class="glass-panel">
+        <div>
+          <h1>REVEL MONK</h1>
+          <div class="sub-head">MONK WORKSPACE V0.0.2</div>
+        </div>
+        <div class="datetime-widget">
+          <div id="clock-time">00:00</div>
+          <div id="clock-date">DATE</div>
+        </div>
+      </header>
+
+      <div class="sidebar-left">
+        <div class="glass-panel" style="padding: 15px">
+          <div class="nav-btn nav-active">
+            <i class="fas fa-th-large"></i> DASHBOARD
+          </div>
+          <a href="main.html" target="_blank" style="text-decoration: none;"><div class="nav-btn"><i class="fas fa-book"></i> MAIN MENU</div></a>
+          <a href="DATABASE.html" target="_blank" style="text-decoration: none;"><div class="nav-btn"><i class="fas fa-chart-line"></i> ANALYTICS</div></a>
+
+        </div>
+
+        <div class="glass-panel" style="padding: 15px; margin-top: auto">
+          <div
+            class="nav-btn"
+            style="color: var(--text-dim)"
+            onclick="openRegistrationSettings()"
+          >
+            <i class="fas fa-cog"></i> RESISTARTION CARD
+          </div>
+          <div class="nav-btn" style="color: red" onclick="location.reload()">
+            <i class="fas fa-power-off"></i> LOGOUT
+          </div>
+        </div>
+      </div>
+
+      <div class="main-display">
+        <div class="search-container glass-panel">
+          <form
+            action="https://www.google.com/search"
+            target="_blank"
+            style="width: 100%; display: flex; gap: 10px"
+          >
+            <input
+              type="text"
+              name="q"
+              class="search-input"
+              placeholder="SEARCG HERE YOUR DOUBT....."
+            />
+            <button type="submit" class="search-btn">SEARCH</button>
+          </form>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="study-checker glass-panel">
+            <h3
+              style="
+                margin-bottom: 15px;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 10px;
+                display: flex;
+                justify-content: space-between;
+              "
+            >
+              STUDY TASKS
+              <span style="font-size: 0.8rem; color: var(--text-dim)"
+                >TODAY</span
+              >
+            </h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px">
+              <input
+                id="taskInput"
+                type="text"
+                style="
+                  flex: 1;
+                  padding: 12px;
+                  border-radius: 6px;
+                  border: 1px solid #ccc;
+                  font-family: var(--font-code);
+                "
+                placeholder="Add new task..."
+              />
+              <button
+                onclick="addTask()"
+                style="
+                  background: var(--success);
+                  color: white;
+                  border: none;
+                  padding: 0 15px;
+                  border-radius: 6px;
+                  cursor: pointer;
+                "
+              >
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+            <div id="taskList"></div>
+          </div>
+
+          <div class="visuals-panel glass-panel">
+            <h3
+              style="
+                margin-bottom: 15px;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 10px;
+              "
+            >
+              INSPIRATION
+            </h3>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                height: 100%;
+              "
+            >
+              <img
+                src="mm.png"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                  border-radius: 8px;
+                  border: 1px solid white;
+                "
+              />
+              <img
+                src="monk.png"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                  border-radius: 8px;
+                  border: 1px solid white;
+                "
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-right">
+        <div class="profile-card">
+          <div class="avatar-wrapper">
+            <div class="avatar-container" id="profile-avatar-display">
+              <i class="fas fa-user-astronaut"></i>
+            </div>
+          </div>
+          <div class="profile-name" id="display-name">---</div>
+          <div class="profile-id">
+            STUDENT ID: <span id="display-id">---</span>
+          </div>
+
+          <div class="stats-box">
+            <div class="stat-row">
+              <span class="stat-label">AGE</span>
+              <span class="stat-value" id="display-age">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">GENDER</span>
+              <span class="stat-value" id="display-gender">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">STREAM</span>
+              <span class="stat-value" id="display-stream">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">SECTION</span>
+              <span class="stat-value" id="display-section">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">PHONE</span>
+              <span class="stat-value" id="display-phone">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">HOME</span>
+              <span class="stat-value" id="display-location">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">STATUS</span>
+              <span class="stat-value status-online">ONLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="flex: 1; padding: 20px; flex-shrink: 0">
+          <div
+            style="
+              font-weight: bold;
+              font-size: 0.85rem;
+              margin-bottom: 15px;
+              border-bottom: 1px solid #ddd;
+              padding-bottom: 5px;
+            "
+          >
+            SYSTEM LOGS
+          </div>
+          <div
+            id="sys-log"
+            style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.8"
+          ></div>
+        </div>
+      </div>
+
+      <footer>REVEL MONK V0.0.2</footer>
+    </div>
+
+    <script>
+      let uploadedImageSrc = null;
+
+      // --- 1. PREVIEW UPLOADED IMAGE ---
+      function previewFile() {
+        const preview = document.getElementById("preview-img");
+        const file = document.getElementById("in-pic").files[0];
+        const icon = document.getElementById("camera-icon");
+        const reader = new FileReader();
+
+        reader.addEventListener(
+          "load",
+          function () {
+            preview.src = reader.result;
+            preview.style.display = "block";
+            icon.style.display = "none";
+            uploadedImageSrc = reader.result; // Store for later
+          },
+          false
+        );
+
+        if (file) {
+          reader.readAsDataURL(file);
+        }
+      }
+
+      // --- 2. REGISTRATION LOGIC ---
+      function registerUser() {
+        // Get Values
+        const name = document.getElementById("in-name").value.toUpperCase();
+        const id = document.getElementById("in-id").value;
+        const age = document.getElementById("in-age").value;
+        const gender = document.getElementById("in-gender").value;
+        const stream = document.getElementById("in-stream").value.toUpperCase();
+        const section = document
+          .getElementById("in-section")
+          .value.toUpperCase();
+        const phone = document.getElementById("in-phone").value;
+        const location = document
+          .getElementById("in-location")
+          .value.toUpperCase();
+
+        if (!name || !id) {
+          alert("Please enter at least Name and ID");
+          return;
+        }
+
+        // Set Values to Profile Card (With Fallbacks for display)
+        document.getElementById("display-name").innerText = name;
+        document.getElementById("display-id").innerText = id;
+        document.getElementById("display-age").innerText = age;
+        document.getElementById("display-gender").innerText = gender;
+        document.getElementById("display-stream").innerText =
+          stream || "NOT SPECIFIED";
+        document.getElementById("display-section").innerText = section;
+        document.getElementById("display-phone").innerText = phone;
+        document.getElementById("display-location").innerText =
+          location || "NOT SPECIFIED";
+
+        // Set Profile Picture if uploaded
+        if (uploadedImageSrc) {
+          const avatarDiv = document.getElementById("profile-avatar-display");
+          avatarDiv.innerHTML = `<img src="${uploadedImageSrc}">`;
+        }
+
+        // Transitions
+        const signup = document.getElementById("signup-overlay");
+        const loader = document.getElementById("loader-layer");
+        const interface = document.getElementById("main-interface");
+
+        signup.style.opacity = "0";
+        setTimeout(() => {
+          signup.style.display = "none";
+          loader.style.display = "flex";
+
+          setTimeout(() => {
+            loader.style.display = "none";
+            interface.classList.add("active");
+            addLog("System initialized for " + name);
+          }, 1500);
+        }, 500);
+      }
+
+      // --- UTILS ---
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clock-time").innerText =
+          now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("clock-date").innerText = now
+          .toLocaleDateString([], {
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+          })
+          .toUpperCase();
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      document
+        .getElementById("taskInput")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") addTask();
+        });
+
+      function addTask() {
+        const input = document.getElementById("taskInput");
+        if (input.value) {
+          const div = document.createElement("div");
+          div.className = "task-item";
+          div.innerHTML = `<span>${input.value}</span> <i class="fas fa-check-circle" style="color:#cbd5e0"></i>`;
+
+          div.onclick = function () {
+            this.classList.toggle("done");
+            const icon = this.querySelector("i");
+            if (this.classList.contains("done"))
+              icon.style.color = "var(--success)";
+            else icon.style.color = "#cbd5e0";
+          };
+
+          document.getElementById("taskList").prepend(div);
+          input.value = "";
+          addLog("New Task Added");
+        }
+      }
+
+      function addLog(msg) {
+        const log = document.getElementById("sys-log");
+        const time = new Date().toLocaleTimeString().split(" ")[0];
+        log.innerHTML =
+          `<div><span style="color:var(--primary)">[${time}]</span> ${msg}</div>` +
+          log.innerHTML;
+      }
+
+      /* =========================================
+         TECH "CONSTELLATION" BACKGROUND ANIMATION
+         ========================================= */
+      const cvs = document.getElementById("fxCanvas");
+      const ctx = cvs.getContext("2d");
+
+      let width, height;
+      let particles = [];
+
+      // Configuration
+      const particleCount = 70;
+      const connectionDistance = 150;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        cvs.width = width;
+        cvs.height = height;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 1; // Speed X
+          this.vy = (Math.random() - 0.5) * 1; // Speed Y
+          this.size = Math.random() * 2 + 1;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          // Bounce off edges
+          if (this.x < 0 || this.x > width) this.vx *= -1;
+          if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(100, 200, 255, 0.7)"; // Light blue dots
+          ctx.fill();
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+
+          // Draw Lines
+          for (let j = i; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < connectionDistance) {
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(100, 200, 255, ${
+                1 - distance / connectionDistance
+              })`; // Fade line
+              ctx.lineWidth = 1;
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      initParticles();
+      animate();
+
+      /* --- SETTINGS: SHOW REGISTRATION CARD LOGIC (FIXED) --- */
+
+      function openRegistrationSettings() {
+        // 1. Get the current active user's name from the display
+        const currentName = document.getElementById("display-name").innerText;
+
+        // 2. Ask user to verify identity
+        const inputName = prompt(
+          "SECURITY CHECK: Please enter your Full Registered Name to view details:"
+        );
+
+        // 3. Check if exact match (Case insensitive for better UX, or strict if you prefer)
+        if (inputName && inputName.toUpperCase() === currentName) {
+          // FILL DATA INTO THE CARD
+          document.getElementById("card-display-name").innerText = currentName;
+
+          // Fake an email using ID since we didn't ask for email originally
+          const currentID = document.getElementById("display-id").innerText;
+          // Updated to match your format
+          document.getElementById("card-display-email").innerText =
+            currentName.replace(/\s/g, "").toLowerCase() +
+            currentID +
+            "@student.guru";
+
+          // --- FIX: READ DATA WITH FALLBACK ---
+          let locText = document.getElementById("display-location").innerText;
+          let streamText = document.getElementById("display-stream").innerText;
+
+          // If blank or dashed, give a fallback so it shows something
+          if (!locText || locText === "--" || locText === "")
+            locText = "NOT PROVIDED";
+          if (!streamText || streamText === "--" || streamText === "")
+            streamText = "GENERAL";
+
+          document.getElementById("card-display-location").innerText = locText;
+          document.getElementById("card-display-stream").innerText = streamText;
+
+          // SHOW THE VIEW
+          const interface = document.getElementById("main-interface");
+          const regView = document.getElementById("security-registration-view");
+
+          interface.style.opacity = "0"; // Fade out dashboard
+          setTimeout(() => {
+            interface.style.display = "none";
+            regView.style.display = "flex"; // Show card
+          }, 500);
+        } else {
+          alert("ACCESS DENIED: Name does not match system records.");
+        }
+      }
+
+      function closeRegistrationCard() {
+        const interface = document.getElementById("main-interface");
+        const regView = document.getElementById("security-registration-view");
+
+        regView.style.display = "none";
+        interface.style.display = "grid"; // Bring back grid layout
+
+        // Small delay to allow display:grid to apply before opacity transition
+        setTimeout(() => {
+          interface.style.opacity = "1";
+        }, 50);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REVEL MONK</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        /* Professional Palette - White & Royal Blue */
+        --primary: #2563eb; /* Royal Blue */
+        --primary-light: #eff6ff; /* Light Blue Background */
+        --primary-dark: #1e40af; /* Darker Blue */
+        --bg-body: #f8fafc; /* Slate 50 */
+        --bg-card: #ffffff;
+        --text-main: #0f172a; /* Slate 900 */
+        --text-muted: #64748b; /* Slate 500 */
+        --border: #cbd5e1; /* Slate 300 */
+        --danger: #ef4444;
+        --success: #10b981;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1),
+          0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        font-family: "Inter", sans-serif;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* --- LOADER SCREEN --- */
+      #loader-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #fff;
+        transition: opacity 1s ease, visibility 1s;
+      }
+      #loader-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+      }
+      .loader-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        z-index: 1;
+      }
+      .loader-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        animation: slideUp 1s ease-out;
+        background: rgba(255, 255, 255, 0.85);
+        padding: 40px 60px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+      }
+      .loader-logo {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 15px;
+      }
+      .loader-text {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.5px;
+        margin-bottom: 5px;
+      }
+      .loader-sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 3px;
+      }
+      .loading-bar-container {
+        width: 100%;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        margin-top: 25px;
+        overflow: hidden;
+      }
+      .loading-bar {
+        height: 100%;
+        background: var(--primary);
+        width: 0%;
+        animation: loadProgress 3s ease-in-out forwards;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes loadProgress {
+        0% {
+          width: 0%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+
+      /* --- HEADER --- */
+      header {
+        height: 64px;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 24px;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+        z-index: 10;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .return-btn {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-body);
+        transition: all 0.2s;
+      }
+      .return-btn:hover {
+        background: #fff;
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+      .brand {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: 0.5px;
+      }
+      .brand span {
+        color: var(--primary);
+      }
+      .clock {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem;
+        color: var(--primary-dark);
+        font-weight: 600;
+        background: var(--primary-light);
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: 1px solid #bfdbfe;
+      }
+
+      /* --- LAYOUT --- */
+      .container {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        height: calc(100vh - 64px);
+      }
+
+      /* --- SIDEBAR --- */
+      .sidebar {
+        background: var(--bg-card);
+        border-right: 1px solid var(--border);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .section-title {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title::before {
+        content: "";
+        width: 4px;
+        height: 14px;
+        background: var(--primary);
+        border-radius: 2px;
+      }
+      .input-card {
+        background: var(--primary-light);
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+        text-align: center;
+      }
+      .input-label {
+        font-size: 0.7rem;
+        color: var(--primary-dark);
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: block;
+        letter-spacing: 1px;
+      }
+      input[type="number"] {
+        width: 100%;
+        background: #fff;
+        border: 2px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary);
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        outline: none;
+        transition: 0.3s;
+      }
+      input[type="number"]:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+      }
+      .btn-log {
+        margin-top: 15px;
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.9reFm;
+      }
+      .btn-log:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      }
+      .btn-log:disabled {
+        background: var(--text-muted);
+        cursor: not-allowed;
+        transform: none;
+        opacity: 0.7;
+        box-shadow: none;
+      }
+      .status-msg {
+        margin-top: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 10px;
+        border-radius: 6px;
+        display: none;
+      }
+      .msg-locked {
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1px solid #fecaca;
+      }
+      .msg-open {
+        background: #f0fdf4;
+        color: var(--success);
+        border: 1px solid #bbf7d0;
+      }
+      .log-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+      }
+      .log-list {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 5px;
+      }
+      .log-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        background: var(--bg-body);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 0.85rem;
+        font-family: "JetBrains Mono", monospace;
+        transition: 0.2s;
+      }
+      .log-item:hover {
+        border-color: #94a3b8;
+        background: #fff;
+      }
+      .log-score-badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 0.8rem;
+      }
+      .btn-reset {
+        margin-top: auto;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        cursor: pointer;
+        text-decoration: underline;
+        padding: 10px;
+        text-transform: uppercase;
+      }
+      .btn-reset:hover {
+        color: var(--danger);
+      }
+
+      /* --- MAIN AREA (GRAPH) --- */
+      .main {
+        padding: 30px;
+        background: var(--bg-body);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .chart-title {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.5px;
+      }
+      .select-wrapper {
+        position: relative;
+      }
+      select {
+        appearance: none;
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 10px 40px 10px 16px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-main);
+        outline: none;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: 0.2s;
+      }
+      select:hover {
+        border-color: #94a3b8;
+      }
+      .select-icon {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+        font-size: 0.8rem;
+      }
+      .chart-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        padding: 24px;
+        flex-grow: 1;
+        position: relative;
+      }
+      .vacant-state {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        border-radius: 16px;
+        z-index: 5;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: var(--text-muted);
+      }
+      .vacant-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #cbd5e1;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader-screen">
+      <video autoplay muted loop playsinline id="loader-video">
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+      <div class="loader-overlay"></div>
+      <div class="loader-content">
+        <div class="loader-logo"><i class="fas fa-cube"></i></div>
+        <div class="loader-text">MONK ANALYSIS</div>
+        <div class="loader-sub">System Initializing</div>
+        <div class="loading-bar-container">
+          <div class="loading-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="header-left">
+        <a href="main.html" class="return-btn"
+          ><i class="fas fa-arrow-left"></i> Main Menu</a
+        >
+        <div class="brand">
+          <i class="fas fa-layer-group" style="color: var(--primary)"></i>MONK
+          <span>ANALYSIS</span>
+        </div>
+      </div>
+      <div class="clock" id="clock">00:00:00</div>
+    </header>
+
+    <div class="container">
+      <aside class="sidebar">
+        <div class="section-title">Daily Input</div>
+
+        <div class="input-card">
+          <span class="input-label">CYCLE RESET: 05:00 AM</span>
+          <input
+            type="number"
+            id="scoreInput"
+            min="0"
+            max="15"
+            placeholder="-"
+          />
+
+          <div id="barrierMsg" class="status-msg msg-locked">
+            <i class="fas fa-lock"></i> ENTRY LOCKED
+          </div>
+          <div id="activeMsg" class="status-msg msg-open">
+            <i class="fas fa-pen"></i> LOGGING OPEN
+          </div>
+
+          <button id="logBtn" class="btn-log" onclick="logData()">
+            <span>Log Score</span> <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="log-container">
+          <div class="section-title">History Log</div>
+          <div id="logList" class="log-list"></div>
+          <button onclick="resetData()" class="btn-reset">
+            Factory Reset Data
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="chart-header">
+          <h2 class="chart-title">Performance Grid</h2>
+          <div class="select-wrapper">
+            <select id="monthSelector" onchange="renderSystem()">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+            <i class="fas fa-chevron-down select-icon"></i>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <canvas id="growthChart"></canvas>
+          <div id="vacantScreen" class="vacant-state">
+            <div class="vacant-icon"><i class="fas fa-chart-line"></i></div>
+            <div
+              style="
+                font-weight: 600;
+                font-size: 1.1rem;
+                color: var(--text-main);
+              "
+            >
+              NO DATA FOUND
+            </div>
+            <div style="font-size: 0.85rem; margin-top: 5px">
+              Log an entry to visualize performance
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // --- LOADER ---
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          const loader = document.getElementById("loader-screen");
+          loader.style.opacity = "0";
+          loader.style.visibility = "hidden";
+        }, 3000);
+      });
+
+      // UPDATED KEY: New clean key to ensure no previous data loads
+      const DATA_KEY = "revel_data_v6_clean";
+      const LAST_LOG_KEY = "revel_last_log_v6_clean";
+
+      function getLogicalDate() {
+        const now = new Date();
+        now.setHours(now.getHours() - 5);
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function init() {
+        setInterval(() => {
+          document.getElementById("clock").innerText =
+            new Date().toLocaleTimeString();
+        }, 1000);
+
+        // NO DUMMY DATA INJECTION HERE.
+        // System starts empty.
+
+        document.getElementById("monthSelector").value = new Date().getMonth();
+        checkBarrier();
+        renderSystem();
+      }
+
+      function checkBarrier() {
+        const logicalToday = getLogicalDate();
+        const lastLogDate = localStorage.getItem(LAST_LOG_KEY);
+        const btn = document.getElementById("logBtn");
+        const lockMsg = document.getElementById("barrierMsg");
+        const openMsg = document.getElementById("activeMsg");
+        const input = document.getElementById("scoreInput");
+
+        if (lastLogDate === logicalToday) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>Completed</span> <i class="fas fa-check"></i>';
+          lockMsg.style.display = "block";
+          openMsg.style.display = "none";
+          input.disabled = true;
+          input.placeholder = "✓";
+          input.value = "";
+        } else {
+          btn.disabled = false;
+          btn.innerHTML =
+            '<span>Log Score</span> <i class="fas fa-chevron-right"></i>';
+          lockMsg.style.display = "none";
+          openMsg.style.display = "block";
+          input.disabled = false;
+          input.placeholder = "0-15";
+        }
+      }
+
+      function logData() {
+        const val = document.getElementById("scoreInput").value;
+        if (val === "" || val < 0 || val > 15) {
+          alert("Input must be between 0 and 15.");
+          return;
+        }
+
+        const currentData = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+        const logicalToday = getLogicalDate();
+
+        currentData.push({ date: logicalToday, score: parseInt(val) });
+
+        localStorage.setItem(DATA_KEY, JSON.stringify(currentData));
+        localStorage.setItem(LAST_LOG_KEY, logicalToday);
+
+        document.getElementById("scoreInput").value = "";
+        checkBarrier();
+        renderSystem();
+      }
+
+      function resetData() {
+        if (confirm("⚠ FACTORY RESET: This will wipe all data permanently.")) {
+          localStorage.removeItem(DATA_KEY);
+          localStorage.removeItem(LAST_LOG_KEY);
+          location.reload();
+        }
+      }
+
+      function renderSystem() {
+        const allData = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+        const selectedMonth = parseInt(
+          document.getElementById("monthSelector").value
+        );
+        const currentYear = new Date().getFullYear();
+
+        const monthData = allData.filter((item) => {
+          const d = new Date(item.date);
+          return (
+            d.getMonth() === selectedMonth && d.getFullYear() === currentYear
+          );
+        });
+
+        const listEl = document.getElementById("logList");
+        const vacantScreen = document.getElementById("vacantScreen");
+        const canvas = document.getElementById("growthChart");
+
+        listEl.innerHTML = "";
+        if (monthData.length === 0) {
+          vacantScreen.style.display = "flex";
+          canvas.style.opacity = "0";
+        } else {
+          vacantScreen.style.display = "none";
+          canvas.style.opacity = "1";
+
+          monthData
+            .slice()
+            .reverse()
+            .forEach((item) => {
+              const d = new Date(item.date);
+              const dayStr = d.getDate();
+              const monthStr = d
+                .toLocaleString("default", { month: "short" })
+                .toUpperCase();
+
+              let bg = "#eff6ff";
+              let color = "#2563eb";
+              if (item.score <= 10) {
+                bg = "#fffbeb";
+                color = "#f59e0b";
+              }
+              if (item.score <= 5) {
+                bg = "#fef2f2";
+                color = "#ef4444";
+              }
+
+              const div = document.createElement("div");
+              div.className = "log-item";
+              div.innerHTML = `
+                        <span style="color:#64748b">${monthStr} ${dayStr}</span> 
+                        <span class="log-score-badge" style="background:${bg}; color:${color};">${item.score}/15</span>
+                    `;
+              listEl.appendChild(div);
+            });
+
+          updateGraph(monthData, selectedMonth, currentYear);
+        }
+      }
+
+      let myChart;
+      function updateGraph(data, monthIndex, year) {
+        const ctx = document.getElementById("growthChart").getContext("2d");
+
+        // Forces 1-31 on X Axis
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+        const chartData = new Array(daysInMonth).fill(null);
+
+        data.forEach((item) => {
+          const day = new Date(item.date).getDate();
+          chartData[day - 1] = item.score;
+        });
+
+        const gradientFill = ctx.createLinearGradient(0, 0, 0, 400);
+        gradientFill.addColorStop(0, "rgba(37, 99, 235, 0.2)");
+        gradientFill.addColorStop(1, "rgba(37, 99, 235, 0)");
+
+        const pointColors = chartData.map((s) => {
+          if (s === null) return "transparent";
+          if (s <= 5) return "#ef4444";
+          if (s <= 10) return "#f59e0b";
+          return "#2563eb";
+        });
+
+        if (myChart) myChart.destroy();
+
+        myChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Efficiency Score",
+                data: chartData,
+                borderColor: "#2563eb",
+                borderWidth: 2,
+                backgroundColor: gradientFill,
+                fill: true,
+                pointBackgroundColor: "#fff",
+                pointBorderColor: pointColors,
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.3,
+                spanGaps: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                min: 0,
+                max: 15,
+                grid: {
+                  color: "#e2e8f0",
+                  borderColor: "#e2e8f0",
+                },
+                ticks: {
+                  stepSize: 1,
+                  color: "#64748b",
+                  font: { family: "JetBrains Mono", size: 10 },
+                },
+              },
+              x: {
+                grid: {
+                  color: "#e2e8f0",
+                  borderColor: "#e2e8f0",
+                },
+                ticks: {
+                  color: "#94a3b8",
+                  font: { family: "JetBrains Mono", size: 9 },
+                  autoSkip: false,
+                  maxRotation: 0,
+                },
+              },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#1e293b",
+                padding: 10,
+                titleFont: { family: "Inter" },
+                bodyFont: { family: "Inter" },
+                displayColors: false,
+                callbacks: {
+                  label: function (context) {
+                    return "Score: " + context.parsed.y;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
